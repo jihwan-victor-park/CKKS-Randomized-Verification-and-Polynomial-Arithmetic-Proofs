@@ -81,25 +81,38 @@ class SearchClient:
             "ckks": params.to_dict(), "dimension": dimension, "methods": list(methods)}, [keys])
         self.session, self.num_docs = meta["session"], meta["num_docs"]
 
+    def request(self, query: np.ndarray, method: str, request_id: str | None = None):
+        """Encrypt a NORMALIZED query and send it. Returns (meta, blobs, timings)."""
+        clock = time.perf_counter_ns
+        t0 = clock()
+        payload = self.crypto.encrypt_query_bytes(query)
+        t1 = clock()
+        meta = {"session": self.session, "method": method, "dimension": self.dimension}
+        if request_id is not None:
+            meta["request_id"] = request_id
+        reply, blobs = protocol.post(f"{self.url}/search", meta, [payload])
+        t2 = clock()
+        return reply, blobs, {"encrypt_ms": (t1 - t0) / 1e6, "round_trip_ms": (t2 - t1) / 1e6,
+                              "query_bytes": len(payload)}
+
+    def decrypt_scores(self, blobs: list[bytes], method: str) -> np.ndarray:
+        decrypted = (self.crypto.decrypt(self.crypto.ev.load_ciphertext(b)) for b in blobs)
+        return METHODS[method].extract(decrypted, self.num_docs, self.dimension, self.params.slots)
+
     def search(self, embedding: np.ndarray, k: int = 10, method: str = "packed") -> dict:
         """Encrypt, send, decrypt, rank. Only ciphertext leaves this function."""
         clock = time.perf_counter_ns
         query = normalize_embeddings(np.asarray(embedding)[: self.dimension])
-        t0 = clock()
-        payload = self.crypto.encrypt_query_bytes(query)
-        t1 = clock()
-        meta, blobs = protocol.post(
-            f"{self.url}/search",
-            {"session": self.session, "method": method, "dimension": self.dimension}, [payload])
+        meta, blobs, t = self.request(query, method)
         t2 = clock()
-        decrypted = (self.crypto.decrypt(self.crypto.ev.load_ciphertext(b)) for b in blobs)
-        scores = METHODS[method].extract(decrypted, self.num_docs, self.dimension, self.params.slots)
+        scores = self.decrypt_scores(blobs, method)
         t3 = clock()
         ids, top_scores = top_k(scores, k)
         t4 = clock()
         return {"indices": ids, "scores": top_scores, "all_scores": scores,
-                "encrypt_ms": (t1 - t0) / 1e6, "round_trip_ms": (t2 - t1) / 1e6,
+                "encrypt_ms": t["encrypt_ms"], "round_trip_ms": t["round_trip_ms"],
                 "server_eval_ms": meta["eval_ms"], "decrypt_ms": (t3 - t2) / 1e6,
-                "topk_ms": (t4 - t3) / 1e6, "total_ms": (t4 - t0) / 1e6,
-                "query_bytes": len(payload), "result_bytes": sum(map(len, blobs)),
+                "topk_ms": (t4 - t3) / 1e6,
+                "total_ms": t["encrypt_ms"] + t["round_trip_ms"] + (t4 - t2) / 1e6,
+                "query_bytes": t["query_bytes"], "result_bytes": sum(map(len, blobs)),
                 "result_ciphertexts": len(blobs), "ops": meta["ops"]}

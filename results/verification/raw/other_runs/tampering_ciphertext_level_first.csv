@@ -1,0 +1,25 @@
+config,attack,variant,level,trials,rejected_by_structure,detected_k1,detected_k4,detection_rate_k4,ci_low_k4,ci_high_k4,tau,median_linf_change,top10_changed
+diagonal-d256-M5000,honest,no tampering (false rejection),ciphertext-level (real CKKS),20,0,0,0,0.0,0.0,0.16113012549493322,5.9117971784264485e-05,0.0,
+diagonal-d256-M5000,C promote (add_plain),+0.1 to one fixed document,ciphertext-level (real CKKS),20,0,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,0.10000000001482456,2
+diagonal-d256-M5000,C promote (add_plain),+0.01 to one fixed document,ciphertext-level (real CKKS),20,0,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,0.01000000000795187,0
+diagonal-d256-M5000,C promote (add_plain),+0.001 to one fixed document,ciphertext-level (real CKKS),20,0,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,0.00099999997561373,0
+diagonal-d256-M5000,C promote (add_plain),+0.0001 to one fixed document,ciphertext-level (real CKKS),20,0,6,19,0.95,0.7638641064874331,0.9911187805671268,5.9117971784264485e-05,0.00010000003924059975,0
+diagonal-d256-M5000,F omission,last ciphertext dropped,ciphertext-level (real CKKS),20,20,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,nan,
+diagonal-d256-M5000,D permutation,result ciphertexts 0 and 1 swapped,ciphertext-level (real CKKS),20,0,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,nan,
+diagonal-d256-M5000,H replay,previous query's answer,ciphertext-level (real CKKS),19,0,18,18,0.9473684210526315,0.7536078466345479,0.99064824750947,5.9117971784264485e-05,nan,
+diagonal-d256-M5000,H wrong key,answer decrypted under another session's key,ciphertext-level (real CKKS),20,20,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,nan,
+diagonal-d256-M5000,E wrong database,replace-one,ciphertext-level (real CKKS),20,0,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,0.11721101842569197,
+diagonal-d256-M5000,E wrong database,perturb-all,ciphertext-level (real CKKS),20,0,19,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,0.00019741261421049442,
+diagonal-d256-M5000,E wrong database,shift,ciphertext-level (real CKKS),20,0,20,20,1.0,0.8388698745050667,1.0,5.9117971784264485e-05,0.3282479809580338,
+packed-d256-M5000,honest,no tampering (false rejection),ciphertext-level (real CKKS),5,0,0,0,0.0,0.0,0.43449149475208104,0.0003078426199619648,0.0,
+packed-d256-M5000,C promote (add_plain),+0.1 to one fixed document,ciphertext-level (real CKKS),5,0,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,0.10000000001482456,0
+packed-d256-M5000,C promote (add_plain),+0.01 to one fixed document,ciphertext-level (real CKKS),5,0,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,0.01000000000795187,0
+packed-d256-M5000,C promote (add_plain),+0.001 to one fixed document,ciphertext-level (real CKKS),5,0,3,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,0.0009999999756138966,0
+packed-d256-M5000,C promote (add_plain),+0.0001 to one fixed document,ciphertext-level (real CKKS),5,0,0,0,0.0,0.0,0.43449149475208104,0.0003078426199619648,0.00010000003924059975,0
+packed-d256-M5000,F omission,last ciphertext dropped,ciphertext-level (real CKKS),5,5,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,nan,
+packed-d256-M5000,D permutation,result ciphertexts 0 and 1 swapped,ciphertext-level (real CKKS),5,0,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,nan,
+packed-d256-M5000,H replay,previous query's answer,ciphertext-level (real CKKS),4,0,4,4,1.0,0.5100999795960008,1.0,0.0003078426199619648,nan,
+packed-d256-M5000,H wrong key,answer decrypted under another session's key,ciphertext-level (real CKKS),5,5,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,nan,
+packed-d256-M5000,E wrong database,replace-one,ciphertext-level (real CKKS),5,0,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,0.031077650733809817,
+packed-d256-M5000,E wrong database,perturb-all,ciphertext-level (real CKKS),5,0,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,0.00020115855961449382,
+packed-d256-M5000,E wrong database,shift,ciphertext-level (real CKKS),5,0,5,5,1.0,0.5655085052479191,1.0,0.0003078426199619648,0.3111362130456765,

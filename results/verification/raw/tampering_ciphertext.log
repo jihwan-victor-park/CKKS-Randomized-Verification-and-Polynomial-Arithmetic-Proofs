@@ -1,0 +1,25 @@
+  diagonal honest/no tampering (false rejection): k1 0/20, k4 0/20
+  diagonal C promote (add_plain)/+0.1 to one fixed document: k1 20/20, k4 20/20
+  diagonal C promote (add_plain)/+0.01 to one fixed document: k1 20/20, k4 20/20
+  diagonal C promote (add_plain)/+0.001 to one fixed document: k1 20/20, k4 20/20
+  diagonal C promote (add_plain)/+0.0001 to one fixed document: k1 6/20, k4 17/20
+  diagonal F omission/last ciphertext dropped: k1 20/20, k4 20/20
+  diagonal D permutation/result ciphertexts 0 and 1 swapped: k1 20/20, k4 20/20
+  diagonal H replay/previous query's answer: k1 19/19, k4 19/19
+  diagonal H wrong key/answer decrypted under another session's key: k1 20/20, k4 20/20
+  diagonal E wrong database/replace-one: k1 20/20, k4 20/20
+  diagonal E wrong database/perturb-all: k1 20/20, k4 20/20
+  diagonal E wrong database/shift: k1 20/20, k4 20/20
+  packed honest/no tampering (false rejection): k1 0/5, k4 0/5
+  packed C promote (add_plain)/+0.1 to one fixed document: k1 5/5, k4 5/5
+  packed C promote (add_plain)/+0.01 to one fixed document: k1 4/5, k4 5/5
+  packed C promote (add_plain)/+0.001 to one fixed document: k1 4/5, k4 5/5
+  packed C promote (add_plain)/+0.0001 to one fixed document: k1 0/5, k4 0/5
+  packed F omission/last ciphertext dropped: k1 5/5, k4 5/5
+  packed D permutation/result ciphertexts 0 and 1 swapped: k1 5/5, k4 5/5
+  packed H replay/previous query's answer: k1 4/4, k4 4/4
+  packed H wrong key/answer decrypted under another session's key: k1 5/5, k4 5/5
+  packed E wrong database/replace-one: k1 5/5, k4 5/5
+  packed E wrong database/perturb-all: k1 4/5, k4 5/5
+  packed E wrong database/shift: k1 5/5, k4 5/5
+wrote results/verification/raw/tampering_ciphertext_level.csv (24 rows)

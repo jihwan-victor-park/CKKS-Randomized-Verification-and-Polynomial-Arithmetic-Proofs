@@ -1,0 +1,13 @@
+  diagonal: done
+  packed: done
+wrote results/verification/raw/verification_overhead.csv (128 rows)
+{
+  "commit_ms": 29.172666952945292,
+  "pool_ms": 24.935541965533048,
+  "pool_challenges": 272,
+  "pool_ms_per_challenge": 0.09167478663798914,
+  "client_state_bytes_per_challenge": 2080,
+  "manifest_bytes": 727,
+  "tree_storage_bytes": 320160,
+  "full_matrix_bytes_float32": 5120000
+}

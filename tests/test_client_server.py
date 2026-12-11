@@ -17,7 +17,9 @@ from conftest import TOLERANCE
 
 SRC = Path(ciphersearch.__file__).parent
 SERVER_MODULES = ["server", "ckks_backend", "methods", "naive_search", "packed_search",
-                  "diagonal_search", "packing", "plaintext", "protocol", "config"]
+                  "diagonal_search", "packing", "plaintext", "protocol", "config",
+                  "commitments/merkle", "commitments/manifest", "commitments/serialization",
+                  "security/adversary", "security/malicious_server"]
 SECRET_APIS = {"KeyGenerator", "SecretKey", "Decryptor", "Encryptor", "secret_key"}
 
 
@@ -81,9 +83,11 @@ def test_server_code_never_references_secret_key_apis():
         assert not used & SECRET_APIS, f"{name}.py uses {used & SECRET_APIS}"
 
 
-def test_server_process_does_not_import_the_client_module():
-    code = ("import sys, ciphersearch.server; "
-            "sys.exit('ciphersearch.client' in sys.modules)")
+@pytest.mark.parametrize("module", ["ciphersearch.server", "ciphersearch.security.malicious_server"])
+def test_server_process_does_not_import_the_client_module(module):
+    code = (f"import sys, {module}; "
+            "sys.exit(any(m == 'ciphersearch.client' or m.startswith('ciphersearch.verification')"
+            " for m in sys.modules))")
     assert subprocess.run([sys.executable, "-c", code]).returncode == 0
 
 

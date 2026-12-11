@@ -1,0 +1,39 @@
+{
+  "delta": 9.313225746154785e-10,
+  "safety": 2.0,
+  "rule": "error_rms = safety x max per-score RMS on calibration queries (key sets 0-2)",
+  "source": "benchmarks/tolerance_analysis.py on results/verification/raw/honest_*.npz",
+  "methods": {
+    "diagonal": {
+      "error_rms": 1.275217001272351e-07,
+      "calibration_max_rms": 6.376085006361754e-08,
+      "calibration_median_rms": 5.214612590215026e-08,
+      "calibration_max_abs": 1.1429361848058761e-06,
+      "calibration_queries": 90,
+      "configs": [
+        "diagonal-d256-M5000",
+        "diagonal-d768-M5000"
+      ]
+    },
+    "packed": {
+      "error_rms": 6.640902922504686e-07,
+      "calibration_max_rms": 3.320451461252343e-07,
+      "calibration_median_rms": 2.4332005572435264e-07,
+      "calibration_max_abs": 1.567817889736034e-06,
+      "calibration_queries": 30,
+      "configs": [
+        "packed-d256-M5000"
+      ]
+    },
+    "naive": {
+      "error_rms": 4.772853957194362e-06,
+      "calibration_max_rms": 2.386426978597181e-06,
+      "calibration_median_rms": 1.7901966520989095e-06,
+      "calibration_max_abs": 2.6450052246218547e-06,
+      "calibration_queries": 15,
+      "configs": [
+        "naive-d256-M1000"
+      ]
+    }
+  }
+}

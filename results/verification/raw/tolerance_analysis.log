@@ -1,0 +1,8 @@
+wrote /Users/jihwanpark/Downloads/cpsc4410/ciphersearch/configs/audit.json
+diagonal-d256-M5000: tau 5.91e-05, honest rejections 0/24000, max |rho|/tau 0.159, model violations 0/120
+packed-d256-M5000: tau 3.08e-04, honest rejections 0/12000, max |rho|/tau 0.608, model violations 20/60
+naive-d256-M1000: tau 9.89e-04, honest rejections 0/6000, max |rho|/tau 0.067, model violations 0/30
+diagonal-d768-M5000: tau 5.91e-05, honest rejections 0/12000, max |rho|/tau 0.194, model violations 0/60
+wrote results/verification/raw/honest_audit.csv (4 rows)
+wrote results/verification/raw/tolerance_sweep.csv (124 rows)
+wrote results/verification/raw/tolerance_policies.csv (12 rows)

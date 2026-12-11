@@ -1,0 +1,3 @@
+config,attack,variant,level,trials,accepted_by_leaked_challenge,rejected_by_fresh_challenge_k1
+diagonal-d256-M5000,G orthogonal error,challenge known to server,score-level simulation (educational),200,200,200
+packed-d256-M5000,G orthogonal error,challenge known to server,score-level simulation (educational),200,200,199

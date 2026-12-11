@@ -4,7 +4,11 @@ It holds public document embeddings and receives parameters, rotation keys and a
 encrypted query. It imports nothing that could decrypt. Its log shows everything it is
 able to observe: ciphertext sizes and operation counts.
 
-Run:  python -m ciphersearch.server --embeddings FILE.npy [--port 8441]
+Optionally (--dataset) it also hosts the document records and their Merkle proofs. It is
+NOT trusted for these: the client checks every record against a manifest it pinned
+beforehand. Fetching records reveals WHICH documents the client asked for.
+
+Run:  python -m ciphersearch.server --embeddings FILE.npy [--dataset FILE.json] [--port 8441]
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from .methods import METHODS
 from .plaintext import normalize_embeddings
 
 MAX_SESSIONS = 8
+MAX_RECORDS_PER_REQUEST = 100
 
 
 def log(message: str) -> None:
@@ -31,8 +36,9 @@ def log(message: str) -> None:
 
 
 class SearchServer:
-    def __init__(self, embeddings: np.ndarray) -> None:
+    def __init__(self, embeddings: np.ndarray, database=None, texts=None) -> None:
         self.embeddings = embeddings
+        self.database, self.texts = database, texts  # AuthenticatedDatabase, list[str]
         self.sessions: dict[str, Evaluation] = {}
         self.indexes: dict[tuple, object] = {}  # encoded documents, shared by all sessions
 
@@ -73,13 +79,29 @@ class SearchServer:
         log(f"encrypted query {len(blobs[0]):,} bytes | {method} d={dim} | "
             f"{index.num_batches} batches | ops {ops['count']} | {eval_ms:.1f} ms | "
             f"returned {len(payload)} ciphertexts, {sum(map(len, payload)):,} bytes")
-        return {"eval_ms": eval_ms, "ops": ops, "num_batches": index.num_batches}, payload
+        reply = {"eval_ms": eval_ms, "ops": ops, "num_batches": index.num_batches}
+        if "request_id" in meta:  # echoed so the client can match replies to requests
+            reply["request_id"] = str(meta["request_id"])
+        return reply, payload
+
+    def records(self, meta: dict, blobs: list[bytes]) -> tuple[dict, list[bytes]]:
+        """Records, Merkle proofs and texts for the requested indices."""
+        if self.database is None:
+            raise ValueError("this server hosts no document records")
+        indices = [int(i) for i in meta["indices"]]
+        if len(indices) > MAX_RECORDS_PER_REQUEST:
+            raise ValueError("too many records requested")
+        records, proofs = zip(*(self.database.prove(i) for i in indices))
+        log(f"records requested for {len(indices)} documents: {indices}")
+        return ({"records": [r.to_dict() for r in records], "proofs": [p.to_dict() for p in proofs]},
+                [self.texts[i].encode("utf-8") for i in indices])
 
 
 def make_handler(app: SearchServer):
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
-            route = {"/session": app.open_session, "/search": app.search}.get(self.path)
+            route = {"/session": app.open_session, "/search": app.search,
+                     "/records": app.records}.get(self.path)
             try:
                 if route is None:
                     raise ValueError("unknown endpoint")
@@ -102,17 +124,46 @@ def make_handler(app: SearchServer):
     return Handler
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def build_server(args, cls=SearchServer):
+    embeddings = np.load(args.embeddings)
+    if not args.dataset:
+        return cls(embeddings)
+    import json
+
+    from .commitments import AuthenticatedDatabase
+    with open(args.dataset) as f:
+        data = json.load(f)
+    database = AuthenticatedDatabase.build(data["doc_ids"], data["doc_texts"], embeddings,
+                                           args.database_version, args.embedding_model,
+                                           args.embedding_revision)
+    log(f"hosting {len(data['doc_ids'])} records, Merkle root {database.tree.root.hex()[:16]}...")
+    return cls(embeddings, database, data["doc_texts"])
+
+
+def arguments(description: str) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--embeddings", required=True, help=".npy matrix of PUBLIC document embeddings")
+    parser.add_argument("--dataset", help="JSON with doc_ids and doc_texts, to serve records and proofs")
+    from .embeddings import MODEL, REVISION
+    parser.add_argument("--database-version", default="fiqa-5000-v1")
+    parser.add_argument("--embedding-model", default=MODEL)
+    parser.add_argument("--embedding-revision", default=REVISION)
     parser.add_argument("--port", type=int, default=0, help="0 picks a free port")
-    args = parser.parse_args()
-    server = HTTPServer(("127.0.0.1", args.port), make_handler(SearchServer(np.load(args.embeddings))))
+    return parser
+
+
+def serve(app: SearchServer, port: int) -> None:
+    server = HTTPServer(("127.0.0.1", port), make_handler(app))
     print(f"READY {server.server_address[1]}", flush=True)  # parsed by callers
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+
+
+def main() -> None:
+    args = arguments(__doc__.splitlines()[0]).parse_args()
+    serve(build_server(args), args.port)
 
 
 if __name__ == "__main__":

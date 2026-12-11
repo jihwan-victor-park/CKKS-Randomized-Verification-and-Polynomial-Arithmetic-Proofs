@@ -1,0 +1,32 @@
+{
+  "commit_ms": 29.172666952945292,
+  "pool_ms": 24.935541965533048,
+  "pool_challenges": 272,
+  "pool_ms_per_challenge": 0.09167478663798914,
+  "client_state_bytes_per_challenge": 2080,
+  "manifest_bytes": 727,
+  "tree_storage_bytes": 320160,
+  "full_matrix_bytes_float32": 5120000,
+  "environment": {
+    "captured": "2026-12-11T23:36:23+00:00",
+    "chip": "Apple M6",
+    "model": "Mac18,1",
+    "cores": 12,
+    "ram_gb": 16.0,
+    "ram_available_gb": 4.0,
+    "os": "macOS 27.2.1",
+    "arch": "arm64",
+    "python": "3.11.17",
+    "numpy": "2.4.6",
+    "tenseal": "0.3.18",
+    "power": [
+      "Now drawing from 'Battery Power'",
+      " -InternalBattery-0 (id=23789667)\t39%; discharging; 1:12 remaining present: true"
+    ],
+    "load_average": [
+      4.0009765625,
+      3.95947265625,
+      4.26123046875
+    ]
+  }
+}

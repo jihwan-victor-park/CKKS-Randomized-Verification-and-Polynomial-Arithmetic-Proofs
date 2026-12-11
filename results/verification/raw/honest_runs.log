@@ -1,0 +1,16 @@
+  diagonal d=256 M=5000 calibration: 60 queries so far
+  diagonal d=256 M=5000 evaluation: 180 queries so far
+diagonal d=256 M=5000 calibration: per-score RMS max 6.15e-08, median 5.29e-08; max |eta| 1.14e-06
+diagonal d=256 M=5000 evaluation: per-score RMS max 6.19e-08, median 4.69e-08; max |eta| 1.02e-06
+  packed d=256 M=5000 calibration: 30 queries so far
+  packed d=256 M=5000 evaluation: 90 queries so far
+packed d=256 M=5000 calibration: per-score RMS max 3.32e-07, median 2.43e-07; max |eta| 1.57e-06
+packed d=256 M=5000 evaluation: per-score RMS max 1.24e-06, median 3.93e-07; max |eta| 5.24e-06
+  naive d=256 M=1000 calibration: 15 queries so far
+  naive d=256 M=1000 evaluation: 45 queries so far
+naive d=256 M=1000 calibration: per-score RMS max 2.39e-06, median 1.79e-06; max |eta| 2.65e-06
+naive d=256 M=1000 evaluation: per-score RMS max 1.15e-06, median 7.60e-07; max |eta| 1.46e-06
+  diagonal d=768 M=5000 calibration: 30 queries so far
+  diagonal d=768 M=5000 evaluation: 90 queries so far
+diagonal d=768 M=5000 calibration: per-score RMS max 6.38e-08, median 4.63e-08; max |eta| 6.92e-07
+diagonal d=768 M=5000 evaluation: per-score RMS max 8.81e-08, median 5.91e-08; max |eta| 1.07e-06
