@@ -1,0 +1,137 @@
+# CipherSearch
+
+**Search someone else's documents without telling them what you are looking for.**
+
+CipherSearch is a semantic search engine in which the server never learns the query. The client encrypts a query embedding with CKKS homomorphic encryption; the server computes similarity scores directly on the ciphertext and returns encrypted scores that only the client can read.
+
+CPSC 4410 final project (Yale), *Verifiable, Private, Decentralized Computing in the Age of AI.*
+
+## Why
+
+A bank that searches "semiconductor acquisition targets" reveals its strategy to whoever runs the search engine, even if every document is public. HTTPS does not help, because the server must decrypt the query to answer it. CipherSearch removes that step.
+
+The obstacle is cost, so the research question is: **how cheap can encrypted search get without hurting search quality?** Three ideas are implemented and measured:
+
+1. **Block packing (SIMD).** Score many documents with one ciphertext operation.
+2. **Matryoshka embeddings.** Use shorter vectors, at a measured cost in quality.
+3. **Diagonal packing.** Rotate the query once rather than rotating every result (Halevi and Shoup's matrix-vector method).
+
+## Results
+
+Measured on a MacBook Pro (Apple M6), single-threaded, with 128-bit CKKS parameters.
+
+**Speed** (server time per query, 256 dimensions):
+
+| Documents | Naive | Block packing | Diagonal packing |
+|--:|--:|--:|--:|
+| 100 | 437 ms | 30 ms | 40 ms |
+| 1,000 | 4.9 s | 309 ms | 46 ms |
+| 10,000 | 43 s | 2.7 s | 106 ms |
+
+Timings vary by 10–30% with whatever else the laptop is doing. Naive search tuned with its own parameters is about four times faster than shown ([report](report/draft.md), section 6.6).
+
+![Server time by database size](results/figures/fig2_scalability.png)
+
+**Accuracy.** In 500 encrypted searches over real data, the top ten documents matched unencrypted search every time.
+
+**Shorter embeddings** (5,000 FiQA documents, 648 queries):
+
+| Dimension | nDCG@10 | Block packing | Diagonal packing |
+|--:|--:|--:|--:|
+| 768 | 0.588 | 6.6 s | 220 ms |
+| 256 | 0.559 | 1.3 s | 65 ms |
+| 64 | 0.446 | 0.25 s | 23 ms |
+
+![Quality against latency](results/figures/fig6_tradeoff.png)
+
+## Architecture
+
+![Architecture](results/figures/fig1_architecture.png)
+
+Client and server are separate processes. The server receives rotation keys and ciphertexts, never the secret key.
+
+**Threat model in brief.** The server is honest but curious, and the documents are public. CipherSearch hides the query, its embedding and the scores. It does **not** prove the server computed correctly, hide timing or message sizes, or protect a compromised client. Details: [SECURITY.md](SECURITY.md).
+
+## Quick start (no dataset or model download)
+
+Requires Python 3.11 to 3.14. Tested on macOS arm64 with Python 3.11.
+
+```bash
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+python scripts/smoke_test.py            # does CKKS work on this machine?
+python -m pytest                        # about 10 seconds
+python scripts/run_demo.py --synthetic --compare
+```
+
+`requirements.txt` pins the exact versions behind the reported results.
+
+## Search real financial documents
+
+```bash
+pip install -e ".[dev,embed]"
+python scripts/prepare_dataset.py       # FiQA: 5,000 documents, 648 queries
+python scripts/prepare_embeddings.py    # 550 MB model download, then about 5 minutes
+
+python scripts/run_demo.py "How do rising interest rates affect corporate debt?"
+python scripts/run_demo.py --compare "Should I pay off my mortgage early?"
+python scripts/run_demo.py              # type queries interactively
+```
+
+Options: `--method {plaintext,naive,packed,diagonal}`, `--dim {768,512,256,128,64}`, `-k`, `--docs`. Lines starting with `[server]` are the server's own log and show everything it can see.
+
+## Reproduce the experiments
+
+```bash
+python scripts/reproduce_results.py --quick   # a few minutes, synthetic data, results/quick/
+python scripts/reproduce_results.py           # everything; keep the laptop plugged in
+```
+
+| Experiment | Command (`python benchmarks/…`) | Output |
+|---|---|---|
+| 1. Correctness | `correctness.py` | Fig. 8 |
+| 2. Scalability | `scalability.py` | Figs. 2, 3 |
+| 3. Packing efficiency | `packing_efficiency.py` | Figs. 7, 9 |
+| 4. Dimension trade-off | `dimension_tradeoff.py` | Figs. 4, 5, 6 |
+| 5. Operation profiling | `operation_profiling.py` | table |
+| 6. CKKS parameters | `parameter_sensitivity.py` | table |
+| 7. End to end | `end_to_end.py` | table |
+
+Each takes `--config configs/full_benchmark.yaml`. Then run `summarize.py` and `generate_figures.py`. Raw data goes to `results/raw/`, with an `.env.json` beside each file recording the hardware, power source and load.
+
+## Repository
+
+```
+src/ciphersearch/   config, plaintext, packing, ckks_backend (public operations only),
+                    naive_search, packed_search, diagonal_search, methods,
+                    client (holds the secret key), server, protocol,
+                    embeddings, datasets, metrics
+scripts/            smoke_test, prepare_dataset, prepare_embeddings, run_demo, reproduce_results
+benchmarks/         one file per experiment, plus summarize and generate_figures
+tests/              pytest suite; the encryption tests run real CKKS
+report/             draft.md, references.bib
+```
+
+Start with [LEARNING_GUIDE.md](LEARNING_GUIDE.md) for an explanation from scratch, or [report/draft.md](report/draft.md) for the research report.
+
+## Limitations
+
+- Privacy only: a dishonest server could return wrong scores undetected.
+- Assumes public documents.
+- Benchmarks use 5,000 FiQA documents, so retrieval scores are not comparable to published BEIR results.
+- One laptop, single-threaded, loopback network.
+- A research prototype, not audited.
+
+## References
+
+CKKS ([Cheon et al. 2017](https://eprint.iacr.org/2016/421)) ·
+Halevi–Shoup ([2014](https://eprint.iacr.org/2014/106)) ·
+CKKS decryption risk ([Li and Micciancio 2021](https://eprint.iacr.org/2020/1533)) ·
+Tiptoe ([Henzinger et al. 2023](https://eprint.iacr.org/2023/1438)) ·
+Matryoshka ([Kusupati et al. 2022](https://arxiv.org/abs/2205.13147)) ·
+[nomic-embed-text-v1.5](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) ·
+[BEIR](https://github.com/beir-cellar/beir) / [FiQA](https://huggingface.co/datasets/BeIR/fiqa) (CC-BY-SA 4.0) ·
+[Microsoft SEAL](https://github.com/microsoft/SEAL) ·
+[TenSEAL](https://github.com/OpenMined/TenSEAL).
+Full list: [report/references.bib](report/references.bib).

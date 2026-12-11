@@ -11,7 +11,7 @@ dependencies = ["tenseal==0.3.18", "numpy>=2.0", "pyyaml>=6", "psutil>=6"]
 
 [project.optional-dependencies]
 embed = ["onnxruntime>=1.20", "tokenizers>=0.20", "huggingface_hub>=0.25", "pyarrow>=16"]
-dev = ["pytest>=8", "matplotlib>=3.9"]
+dev = ["pytest>=8", "matplotlib>=3.9", "pandas>=2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

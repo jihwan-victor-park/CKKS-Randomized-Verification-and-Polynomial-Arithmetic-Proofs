@@ -24,7 +24,7 @@ import numpy as np
 from ciphersearch.client import SearchClient
 from ciphersearch.config import load_config
 from ciphersearch.packing import calculate_batch_capacity
-from ciphersearch.plaintext import normalize_embeddings, plaintext_search
+from ciphersearch.plaintext import normalize_embeddings, top_k
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUERY = "How do rising interest rates affect corporate debt?"
@@ -66,8 +66,9 @@ def run(method: str, vector, docs, texts, client: SearchClient | None, args) -> 
     dim = args.dim
     print(f"\n=== {method} | d={dim} | {len(docs)} documents")
     if method == "plaintext":
+        unit_docs = normalize_embeddings(docs[:, :dim])  # offline in every method, so not timed
         t0 = time.perf_counter_ns()
-        ids, scores = plaintext_search(vector[:dim], docs[:, :dim], args.k)
+        ids, scores = top_k(unit_docs @ normalize_embeddings(vector[:dim]), args.k)
         print(f"  latency {(time.perf_counter_ns() - t0) / 1e6:.2f} ms  (no privacy: the server sees the query)")
         show(ids, scores, texts)
         return

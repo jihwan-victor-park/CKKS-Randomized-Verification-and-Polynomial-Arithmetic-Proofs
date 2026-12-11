@@ -1,0 +1,20 @@
+kind,operation,level,n,median,p25,p75
+setup,context generation,,20,3948.9375,3897.219,4040.167
+setup,secret key generation,,20,327.271,325.89575,331.042
+setup,rotation key generation (8 keys),,20,20557.75,19749.44825,21108.8025
+offline,plaintext encoding,,500,188.79149999999998,186.541,199.948
+online,query encryption (incl. encoding),,500,821.5,813.9167500000001,846.25025
+online,plaintext multiplication,3 primes,500,44.375,44.292,44.459
+online,rescale,3 -> 2 primes,500,188.333,188.07274999999998,189.15625
+online,rotation,3 primes,500,777.729,752.85425,845.521
+online,rotation,2 primes,500,458.89599999999996,451.75,494.85425
+online,addition,3 primes,500,18.0,17.833,18.17725
+online,addition,2 primes,500,12.0,11.916,12.083
+online,modulus switch,2 -> 1 primes,500,1.375,1.375,1.417
+online,query encryption + serialization,,500,1288.4165,1251.406,1364.2815
+online,query deserialization,,500,644.8755,605.73975,757.51025
+online,result serialization,1 prime,500,199.125,193.25,224.75
+online,result deserialization,1 prime,500,134.2505,125.65575,154.375
+online,result serialization,2 primes,500,407.042,326.416,553.9065
+online,decryption + decoding,1 prime,500,153.8745,151.458,218.20825
+online,top-10 of 1000,,500,10.5625,10.458,10.708

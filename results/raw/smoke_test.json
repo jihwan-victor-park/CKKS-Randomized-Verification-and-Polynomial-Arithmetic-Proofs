@@ -17,22 +17,22 @@
     },
     {
       "check": "encrypt -> decrypt",
-      "max_abs_error": 1.1543246358769466e-09,
+      "max_abs_error": 1.7291594822665957e-09,
       "passed": true
     },
     {
       "check": "encrypt -> decrypt (negative, decimal)",
-      "max_abs_error": 3.290263296293945e-09,
+      "max_abs_error": 4.5673997917106135e-10,
       "passed": true
     },
     {
       "check": "homomorphic addition",
-      "max_abs_error": 2.9570461634875755e-09,
+      "max_abs_error": 4.3729642129619606e-10,
       "passed": true
     },
     {
       "check": "ciphertext x plaintext + rescale",
-      "max_abs_error": 8.409287488575501e-09,
+      "max_abs_error": 2.9562592374077212e-09,
       "passed": true
     },
     {
@@ -42,22 +42,22 @@
     },
     {
       "check": "rotate(+1) is a LEFT rotation: [j] -> v[j+1]",
-      "max_abs_error": 2.9080160857120063e-07,
+      "max_abs_error": 5.504646196641261e-07,
       "passed": true
     },
     {
       "check": "rotate(-1) is a RIGHT rotation",
-      "max_abs_error": 2.2580252334591933e-07,
+      "max_abs_error": 3.0764340408495627e-07,
       "passed": true
     },
     {
       "check": "encrypted dot product [1,2,3,4].[5,6,7,8] = 70",
-      "max_abs_error": 3.6811660208968533e-07,
+      "max_abs_error": 4.483164843804843e-07,
       "passed": true
     },
     {
       "check": "dot product, negatives and decimals",
-      "max_abs_error": 3.3740401716997326e-07,
+      "max_abs_error": 4.4251782660431616e-07,
       "passed": true
     },
     {

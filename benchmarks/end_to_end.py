@@ -2,8 +2,8 @@
 
 Includes what the microbenchmarks leave out: local query embedding, serialization,
 transport and decryption. Loopback has no realistic network latency, so byte counts are
-reported too. The first query to each server also pays for encoding the documents and is
-excluded as warm-up.
+reported too. Documents are encoded when the session opens, before any query is timed, and
+the first queries to each server are discarded as warm-up.
 """
 
 import subprocess
