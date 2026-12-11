@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ciphersearch"
+version = "0.1.0"
+description = "Query-private semantic vector search using CKKS homomorphic encryption"
+requires-python = ">=3.11,<3.15"
+dependencies = ["tenseal==0.3.18", "numpy>=2.0", "pyyaml>=6", "psutil>=6"]
+
+[project.optional-dependencies]
+embed = ["onnxruntime>=1.20", "tokenizers>=0.20", "huggingface_hub>=0.25", "pyarrow>=16"]
+dev = ["pytest>=8", "matplotlib>=3.9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
