@@ -1,0 +1,11 @@
+# The configuration behind every number in the report.
+ckks: {ring_dimension: 8192, modulus_bits: [60, 40, 40, 60], scale_bits: 40}
+seed: 4410
+output: results
+correctness: {dimensions: [64, 100, 128, 256, 512, 768], sizes: [100, 500], seeds: 3}
+scalability: {dimension: 256, sizes: [16, 50, 100, 500, 1000, 5000, 10000], repetitions: 15, naive_repetitions: 5}
+packing: {documents: 1000, dimensions: [768, 512, 256, 128, 64], repetitions: 10}
+profiling: {iterations: 500}
+parameters: {documents: 1000, dimension: 256, repetitions: 7}
+tradeoff: {dimensions: [768, 512, 256, 128, 64], encrypted_queries: 50, k: 10}
+end_to_end: {documents: 1000, dimension: 256, queries: 15, warmup: 2, large_dimensions: [768, 256, 128]}

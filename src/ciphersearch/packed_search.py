@@ -45,14 +45,16 @@ class BatchIndex:
         return self.ev.encode(pack_document_batch(
             self.documents[start : start + self.docs_per_batch], self.ev.slots))
 
-    def precompute(self) -> None:
-        """Encode every batch once, offline."""
-        for t in range(self.num_batches):
+    def precompute(self, batches: range | None = None) -> None:
+        """Encode batches offline. Passing a range replaces the cache, to bound memory."""
+        if batches is not None:
+            self._cache.clear()
+        for t in batches if batches is not None else range(self.num_batches):
             self._cache[t] = self.batch_plaintext(t)
 
-    def evaluate(self, query_ct) -> Iterator:
+    def evaluate(self, query_ct, batches: range | None = None) -> Iterator:
         """Yield one encrypted result per batch (a generator, to keep memory flat)."""
-        for t in range(self.num_batches):
+        for t in batches if batches is not None else range(self.num_batches):
             pt = self._cache[t] if t in self._cache else self.batch_plaintext(t)
             yield encrypted_batch_dot_product(self.ev, query_ct, pt, self.padded_dimension)
 

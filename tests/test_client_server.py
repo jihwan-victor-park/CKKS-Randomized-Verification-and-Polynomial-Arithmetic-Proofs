@@ -109,7 +109,7 @@ def test_requests_contain_no_secret_key_and_no_plaintext_query(monkeypatch, serv
     assert normalized.astype(np.float32).tobytes() not in wire
     assert pack_query(normalized, 4096).tobytes() not in wire
     # Metadata is limited to public fields.
-    assert {k for meta, _ in sent for k in meta} <= {"ckks", "session", "method", "dimension"}
+    assert {k for meta, _ in sent for k in meta} <= {"ckks", "session", "method", "methods", "dimension"}
 
 
 def test_server_response_is_ciphertext_the_server_cannot_read(server, documents):

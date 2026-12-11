@@ -77,7 +77,8 @@ class SearchClient:
         keys = self.crypto.galois_keys_bytes(steps)
         self.keygen_ms = (time.perf_counter_ns() - t0) / 1e6
         self.evaluation_key_bytes = len(keys)
-        meta, _ = protocol.post(f"{self.url}/session", {"ckks": params.to_dict()}, [keys])
+        meta, _ = protocol.post(f"{self.url}/session", {
+            "ckks": params.to_dict(), "dimension": dimension, "methods": list(methods)}, [keys])
         self.session, self.num_docs = meta["session"], meta["num_docs"]
 
     def search(self, embedding: np.ndarray, k: int = 10, method: str = "packed") -> dict:

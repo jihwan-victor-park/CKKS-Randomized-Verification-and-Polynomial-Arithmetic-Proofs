@@ -14,3 +14,4 @@ runtime/
 *.seckey
 secret_key*
 .env
+results/quick/

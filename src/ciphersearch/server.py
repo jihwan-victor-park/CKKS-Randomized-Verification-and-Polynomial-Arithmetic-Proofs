@@ -44,19 +44,24 @@ class SearchServer:
         session = secrets.token_hex(8)
         self.sessions[session] = ev
         log(f"session opened: N={ev.params.ring_dimension}, rotation keys {len(blobs[0]):,} bytes")
+        for method in meta.get("methods", []):  # do the offline encoding now, not on query 1
+            self.index_for(ev.params, method, int(meta["dimension"]))
         return {"session": session, "num_docs": len(self.embeddings)}, []
+
+    def index_for(self, params: CkksParams, method: str, dim: int):
+        key = (params, method, dim)
+        if key not in self.indexes:
+            documents = normalize_embeddings(self.embeddings[:, :dim])
+            # The index gets its own key-less Evaluation for encoding documents.
+            index = METHODS[method].index(Evaluation(params), documents)
+            index.precompute()
+            self.indexes[key] = index
+            log(f"encoded {len(documents)} public documents for {method} d={dim} (offline step)")
+        return self.indexes[key]
 
     def search(self, meta: dict, blobs: list[bytes]) -> tuple[dict, list[bytes]]:
         ev, method, dim = self.sessions[meta["session"]], meta["method"], int(meta["dimension"])
-        key = (ev.params, method, dim)
-        if key not in self.indexes:
-            documents = normalize_embeddings(self.embeddings[:, :dim])
-            # The index keeps its own key-less Evaluation for encoding documents.
-            index = METHODS[method].index(Evaluation(ev.params), documents)
-            index.precompute()
-            self.indexes[key] = index
-            log(f"encoded {len(documents)} public documents for {method}/{dim} (offline step)")
-        index = self.indexes[key]
+        index = self.index_for(ev.params, method, dim)
         query = ev.load_ciphertext(blobs[0])
         ev.stats = OpStats()
         index.ev = ev  # evaluate under this client's rotation keys

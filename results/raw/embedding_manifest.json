@@ -1,0 +1,9 @@
+{
+  "model": "nomic-ai/nomic-embed-text-v1.5",
+  "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+  "runtime": "onnxruntime CPU (onnx/model.onnx, float32)",
+  "max_tokens": 512,
+  "documents": 5000,
+  "queries": 648,
+  "seconds": 311.5
+}

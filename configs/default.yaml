@@ -1,0 +1,6 @@
+# CKKS parameters shared by every core experiment.
+ckks:
+  ring_dimension: 8192          # N; 4096 slots
+  modulus_bits: [60, 40, 40, 60]  # last prime is key-switching only; sum 200 <= 218 (128-bit)
+  scale_bits: 40
+seed: 4410

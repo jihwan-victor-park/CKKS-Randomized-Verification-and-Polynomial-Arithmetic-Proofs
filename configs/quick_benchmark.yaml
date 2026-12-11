@@ -1,0 +1,9 @@
+# A few minutes, synthetic data only. Writes to results/quick/, never over final results.
+ckks: {ring_dimension: 8192, modulus_bits: [60, 40, 40, 60], scale_bits: 40}
+seed: 4410
+output: results/quick
+correctness: {dimensions: [100, 256], sizes: [50], seeds: 2}
+scalability: {dimension: 256, sizes: [16, 100, 500], repetitions: 5, naive_repetitions: 3}
+packing: {documents: 200, dimensions: [768, 256, 128], repetitions: 3}
+profiling: {iterations: 100}
+parameters: {documents: 100, dimension: 256, repetitions: 3}
