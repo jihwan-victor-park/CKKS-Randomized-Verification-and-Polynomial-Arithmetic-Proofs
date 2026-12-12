@@ -63,11 +63,13 @@ def swap(results: list, i: int, j: int) -> list:
     return out
 
 
-def modified_database(documents: np.ndarray, kind: str, rng: np.random.Generator) -> np.ndarray:
+def modified_database(documents: np.ndarray, kind: str, rng: np.random.Generator,
+                      scale: float = 1e-3) -> np.ndarray:
     """Documents a cheating server might search instead of the committed ones.
 
     replace-one:  one document's vector replaced by another document's vector
-    perturb-all:  every vector nudged by noise of relative size 1e-3, then re-normalized
+    perturb-all:  every vector nudged by noise of relative size `scale` (default 1e-3), then
+                  re-normalized
                   (what a slightly different model revision might produce)
     shift:        document i's vector moved to position i+1 (an insertion near the start)
     """
@@ -77,7 +79,7 @@ def modified_database(documents: np.ndarray, kind: str, rng: np.random.Generator
         i, j = rng.choice(len(D), 2, replace=False)
         D[i] = D[j]
     elif kind == "perturb-all":
-        D = normalize_embeddings(D + 1e-3 * rng.normal(size=D.shape) / np.sqrt(D.shape[1]))
+        D = normalize_embeddings(D + scale * rng.normal(size=D.shape) / np.sqrt(D.shape[1]))
     elif kind == "shift":
         start = int(rng.integers(0, len(D) // 10))
         D[start + 1 :] = D[start:-1].copy()

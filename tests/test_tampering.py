@@ -75,7 +75,11 @@ def test_swapped_ciphertexts_permute_scores_and_fail_audit(client, world):
 @pytest.mark.parametrize("kind", ["replace-one", "perturb-all", "shift"])
 def test_modified_database_is_caught(client, world, kind):
     query, docs, ev, _ = world["packed"]
-    tampered = modified_database(docs, kind, np.random.default_rng(5))
+    # Challenges are fresh os.urandom draws, so detection is probabilistic. perturb-all at the
+    # benchmark's scale (1e-3) gives score errors near tau here and was accepted in 501 of 3,000
+    # plaintext trials with k = 4; that rate is a measurement (benchmarks/), not a unit-test
+    # property. At 3e-2 it was accepted in 0 of 3,000, so this test asserts only that regime.
+    tampered = modified_database(docs, kind, np.random.default_rng(5), scale=3e-2)
     index = METHODS["packed"].index(ev, tampered)
     scores = decrypt(client, "packed", list(index.evaluate(client.encrypt_query(query))), len(docs))
     error = np.max(np.abs(scores - docs @ query))

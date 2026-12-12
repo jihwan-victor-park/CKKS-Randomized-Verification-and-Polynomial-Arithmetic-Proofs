@@ -6,6 +6,8 @@ CipherSearch is a semantic search engine in which the server never learns the qu
 
 CPSC 4410 final project (Yale), *Verifiable, Private, Decentralized Computing in the Age of AI.*
 
+**Version 2** adds integrity checks: privacy-preserving retrieval with authenticated database membership and private probabilistic auditing of computation results. See [Integrity extension (v2)](#integrity-extension-v2).
+
 ## Why
 
 A bank that searches "semiconductor acquisition targets" reveals its strategy to whoever runs the search engine, even if every document is public. HTTPS does not help, because the server must decrypt the query to answer it. CipherSearch removes that step.
@@ -50,7 +52,7 @@ Timings vary by 10–30% with whatever else the laptop is doing. Naive search tu
 
 Client and server are separate processes. The server receives rotation keys and ciphertexts, never the secret key.
 
-**Threat model in brief.** The server is honest but curious, and the documents are public. CipherSearch hides the query, its embedding and the scores. It does **not** prove the server computed correctly, hide timing or message sizes, or protect a compromised client. Details: [SECURITY.md](SECURITY.md).
+**Threat model in brief.** For privacy the server is honest but curious, and the documents are public. CipherSearch hides the query, its embedding and the scores. It does **not** prove the server computed correctly, hide timing or message sizes, or protect a compromised client. v2 adds *probabilistic detection* of wrong scores and authentication of fetched records, against a server that may cheat, under the conditions below. Details: [SECURITY.md](SECURITY.md).
 
 ## Quick start (no dataset or model download)
 
@@ -81,6 +83,33 @@ python scripts/run_demo.py              # type queries interactively
 
 Options: `--method {plaintext,naive,packed,diagonal}`, `--dim {768,512,256,128,64}`, `-k`, `--docs`. Lines starting with `[server]` are the server's own log and show everything it can see.
 
+## Integrity extension (v2)
+
+Two checks, each with a narrow guarantee. Neither is a proof that the CKKS computation was correct, and neither works without a trusted offline setup step.
+
+1. **Authenticated records (Merkle tree).** The documents are committed in an RFC 6962 Merkle tree over canonical records. The client pins the manifest digest. A record fetched with its membership proof is checked against that pin. This shows the record belongs to the snapshot. It does not show that the ranking is right. Fetching records reveals which ones to the server.
+2. **Private randomized audit.** Offline, a trusted party draws secret random vectors r and stores w = rᵀD. Online, the client checks |rᵀy − w·q| ≤ τ on the decrypted scores y. The idea is Freivalds-style, with a tolerance because CKKS is approximate. The server never sees r, w or the outcome, and every challenge is used once.
+
+**Results** (FiQA, 5,000 documents, d = 256; [report](report/verification_extension.md)):
+
+- **Honest results.** No false rejections in 54,000 audits of honest, held-out CKKS results.
+- **One score changed by 10⁻³.** Detected in 94% of trials with one challenge and 100% with four (diagonal). For packed: 69% and 99%. Changes of 10⁻⁴ sit at the CKKS noise floor and are often missed. *(Score-level simulation on real CKKS outputs.)*
+- **Real ciphertext tampering with public keys only.** add_plain of 10⁻³ or more, dropped or swapped ciphertexts, replays, a wrong database: every trial detected.
+- **Cost.** +1.1 ms per query on a 72 ms diagonal search (audit 0.35 ms; fetching and verifying 10 records 0.6–0.8 ms). Per challenge the client stores 2 KB, independent of the database size.
+- **Limits, demonstrated.** A server that learns a challenge, or gets accept/reject feedback on a reused one, defeats the audit. The audit is not faster than plain recomputation in most settings; its advantage is that the client does not need the database.
+- **Optional SNARK.** gnark/Groth16 proves *one* negacyclic polynomial multiplication with toy parameters (1.35 s for N = 1024). Extrapolating, about 83M constraints would be needed for one product at CKKS size, before counting the hundreds of products in a query. [experiments/polynomial_proof](experiments/polynomial_proof/README.md)
+
+```bash
+python scripts/trusted_setup.py                 # trusted, offline: manifest, Merkle tree, 1,000 challenges -> runtime/trusted/
+python scripts/run_demo.py --verify --compare "Should I pay off my mortgage early?"
+python scripts/run_demo.py --simulate-tampering promote "Is gold a good hedge?"   # also: replay, database, drop, record
+python scripts/run_demo.py --synthetic --verify                 # no dataset needed
+```
+
+`--verify` creates the trusted state automatically if it is missing. `--simulate-tampering` starts an intentionally malicious server for teaching purposes.
+
+![Detection against corruption size](results/verification/figures/figD_detection.png)
+
 ## Reproduce the experiments
 
 ```bash
@@ -100,6 +129,18 @@ python scripts/reproduce_results.py           # everything; keep the laptop plug
 
 Each takes `--config configs/full_benchmark.yaml`. Then run `summarize.py` and `generate_figures.py`. Raw data goes to `results/raw/`, with an `.env.json` beside each file recording the hardware, power source and load.
 
+**v2 experiments** write to `results/verification/` and never touch v1 results. Run them in this order, because the calibration feeds the tolerance:
+
+| RQ | Command (`python benchmarks/…`) | Output |
+|---|---|---|
+| 5 | `merkle_benchmark.py` | Fig. B |
+| 6 | `audit_calibration.py`, then `tolerance_analysis.py` (writes `configs/audit.json`) | Fig. E |
+| 6 | `tampering_benchmark.py` (score-level simulation), `tampering_ciphertext.py` (real CKKS) | Fig. D |
+| 6/7 | `audit_benchmark.py` | Fig. C |
+| 7 | `verification_overhead.py` | Fig. F |
+| 8 | `python experiments/polynomial_proof/scripts/run_snark_bench.py` (needs Go) | Fig. G |
+| — | `verification_figures.py` | Figs. A–G |
+
 ## Repository
 
 ```
@@ -107,17 +148,22 @@ src/ciphersearch/   config, plaintext, packing, ckks_backend (public operations 
                     naive_search, packed_search, diagonal_search, methods,
                     client (holds the secret key), server, protocol,
                     embeddings, datasets, metrics
-scripts/            smoke_test, prepare_dataset, prepare_embeddings, run_demo, reproduce_results
-benchmarks/         one file per experiment, plus summarize and generate_figures
+  commitments/      v2: canonical records, RFC 6962 Merkle tree, manifest
+  verification/     v2: challenge pool, tolerance model, randomized audit (client only)
+  security/         v2: authenticated client, trusted setup, malicious server (experiments only)
+scripts/            smoke_test, prepare_dataset, prepare_embeddings, run_demo, reproduce_results, trusted_setup
+benchmarks/         one file per experiment, plus summarize and generate_figures (v2: verification_figures)
 tests/              pytest suite; the encryption tests run real CKKS
-report/             draft.md, references.bib
+report/             draft.md, verification_extension.md, soundness_analysis.md, references.bib
+experiments/polynomial_proof/   optional gnark circuit for one negacyclic multiplication
 ```
 
 Start with [LEARNING_GUIDE.md](LEARNING_GUIDE.md) for an explanation from scratch, or [report/draft.md](report/draft.md) for the research report.
 
 ## Limitations
 
-- Privacy only: a dishonest server could return wrong scores undetected.
+- Integrity is partial. Without `--verify`, a dishonest server could return wrong scores undetected. With it, wrong scores are caught only probabilistically and above the CKKS noise floor, and only if trusted preprocessing was done and the challenges stay secret.
+- `--verify` reveals the indices of fetched records to the server.
 - Assumes public documents.
 - Benchmarks use 5,000 FiQA documents, so retrieval scores are not comparable to published BEIR results.
 - One laptop, single-threaded, loopback network.

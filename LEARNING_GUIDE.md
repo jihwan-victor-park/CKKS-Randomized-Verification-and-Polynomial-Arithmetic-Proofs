@@ -1,6 +1,6 @@
 # Learning guide
 
-Read this to be able to explain CipherSearch without notes. Each section covers one idea: what problem it solves, how the math works, where the code is, and what can go wrong. Section 14 is a mock oral defense.
+Read this to be able to explain CipherSearch without notes. Each section covers one idea: what problem it solves, how the math works, where the code is, and what can go wrong. Section 14 is a mock oral defense. Part II (sections 15 to 17) covers version 2, the integrity extension, with its own oral-defense questions.
 
 Suggested route: sections 1 to 6 in one sitting, then run `python scripts/smoke_test.py` and match each printed line to a section. Do 7 to 9 the next day. Finish with section 14, answering aloud before reading the answers.
 
@@ -293,7 +293,7 @@ Two separate programs. The client ([client.py](src/ciphersearch/client.py)) crea
 
 Full version: [SECURITY.md](SECURITY.md). Know these four cold.
 
-1. **Privacy is not integrity.** The server cannot read the query, but it can lie about the answer. FHE does not detect that. Proofs (SNARKs), the other half of this course, would.
+1. **Privacy is not integrity.** The server cannot read the query, but it can lie about the answer. FHE does not detect that. Proofs (SNARKs), the other half of this course, would. Version 2 adds partial, probabilistic checks (section 15).
 2. **Never send decrypted scores back.** A decrypted CKKS value contains the encryption noise, which acts as an equation about the secret key. Li and Micciancio showed this can leak the whole key.
 3. **What you do next can leak.** Downloading the top document from the same server reveals the result.
 4. **Cluster pruning (IVF) leaks.** Asking the server to search only cluster 7 tells it the topic.
@@ -432,3 +432,280 @@ The main benchmark uses 5,000 documents instead of 57,638, so there are fewer wr
 
 **30. What would you do with another month?**
 Prove the server's work correct, replace the "fetch the document" step with private information retrieval, and compare against a Tiptoe-style linear scheme.
+
+---
+
+# Part II: Version 2, integrity
+
+Sections 15 to 17 cover the integrity extension. Read [report/verification_extension.md](report/verification_extension.md) for results and [report/soundness_analysis.md](report/soundness_analysis.md) for proofs. Each topic below follows the same pattern as before: the problem, the idea, a small worked example, and where it lives in the code. The numbers in the worked examples are checked by tests (`tests/test_randomized_audit.py::test_learning_guide_example` and the Go tests in `experiments/polynomial_proof/circuits`).
+
+**New symbols**
+
+| Symbol | Meaning | Value here |
+|---|---|---|
+| D | M × d matrix of normalized document vectors | 5000 × 256 |
+| y | decrypted score vector the client receives | length M |
+| r | secret challenge vector, entries in (−1, 1) | length M |
+| w | preprocessed vector rᵀD | length d |
+| ρ | residual rᵀy − w·q | one number |
+| τ | tolerance | 5.9·10⁻⁵ (diagonal), 3.1·10⁻⁴ (packed) |
+| k | challenges per response | 4 |
+| η | honest CKKS error, y − Dq | about 10⁻⁷ per score |
+| e | a cheating server's error | anything |
+
+---
+
+## 15. Thirty ideas behind version 2
+
+### Why integrity at all
+
+**1. Encryption does not make computation correct.** CKKS guarantees that the server cannot *read* the query. It says nothing about whether the server *computed* what it was asked to. The server can add a constant to any encrypted score without the secret key: `add_plain` is a public operation. In `tests/test_tampering.py::test_server_can_shift_one_hidden_score_without_the_key`, the server adds exactly 0.25 to document 9's encrypted score. The client decrypts it as a perfectly valid-looking ciphertext. Privacy and integrity are separate properties, and v1 had only the first.
+
+### Hashes, commitments, Merkle trees
+
+**2. A cryptographic hash function** maps any input to a short fixed-size digest (32 bytes for SHA-256), and is fast to compute. Changing one character changes the digest completely:
+- SHA-256("CipherSearch") = `55765eff…1cd2bee6`
+- SHA-256("CipherSearcH") = `1353aeae…e0a0b8a6`
+
+We never implement SHA-256 ourselves; we use Python's `hashlib`.
+
+**3. Collision resistance** means nobody can find two different inputs with the same digest. Collisions must exist, since there are infinitely many inputs and only 2²⁵⁶ digests. But finding one by brute force takes about 2¹²⁸ tries (the birthday bound), and no faster method is known for SHA-256. Everything the Merkle tree guarantees reduces to this assumption.
+
+**4. A commitment** is a sealed envelope. You publish c = Commit(m) now and reveal m later; anyone can check that the reveal matches c. Example with a 16-byte random salt s: Commit(100) = SHA-256(s ‖ "100") = `efecc719…`. Committing to 101 with the same salt gives `54bdc977…`. The salt has a fixed length, so the boundary between salt and message is unambiguous.
+
+**5. Binding and hiding.**
+- *Binding*: after committing, you cannot open to a different value. That needs collision resistance.
+- *Hiding*: the commitment reveals nothing about the value. That needs the random salt; without it, anyone could hash 100, 101, 102, … and compare.
+
+Our Merkle root is **binding but not hiding**. Hiding is unnecessary because the documents are public. The MiMC commitment in the optional SNARK circuit uses a salt because there the plaintext is private.
+
+**6. How a Merkle tree works.** Hash each record into a leaf, then hash pairs upward until one root remains. Four records A, B, C, D:
+
+```
+leaf_i  = SHA-256(0x00 ‖ record_i)          A → c00b4d3c…, B → 87afe608…, C → b563a5e6…, D → 08a2afec…
+H_AB    = SHA-256(0x01 ‖ leaf_A ‖ leaf_B)
+H_CD    = SHA-256(0x01 ‖ leaf_C ‖ leaf_D)
+root    = SHA-256(0x01 ‖ H_AB ‖ H_CD)
+```
+
+The 0x00 and 0x01 prefixes (domain separation) stop anyone from presenting an internal node as if it were a record. To prove that C is at index 2, send its siblings along the path: [leaf_D (on the right), H_AB (on the left)]. The verifier recomputes leaf_C, then H_CD, then the root, and compares. With an odd count, RFC 6962 promotes the unpaired node unchanged. It never duplicates it, because duplication lets two different lists share a root (CVE-2012-2459). Code: `commitments/merkle.py`: `hash_leaf`, `hash_parent`, `MerkleTree.prove`, `verify_membership`. The expected left/right pattern comes from `path_shape(index, size)`, not from the server.
+
+**7. Why proofs are logarithmic.** Each level halves the number of nodes, so a tree over M leaves has about log₂ M levels and a proof has one sibling per level:
+
+| Records | Siblings (max) | Proof size |
+|--:|--:|--:|
+| 4 | 2 | 64 B |
+| 5,000 (FiQA) | 13 | 416 B |
+| 10,000 | 14 | 448 B |
+| 1,000,000 | 20 | 640 B |
+
+The FiQA row is measured (4 µs to verify); the 1,000,000 row is arithmetic (2²⁰ ≈ 10⁶).
+
+**8. Why the root must come from somewhere trusted.** A proof shows "this record is in the tree with root R". If the server also supplies R, it can build a tree over whatever database it likes, and every proof will check. So the trusted preprocessing computes the manifest. It contains the root, the size, the model, the version and the derivation rule. The client *pins* its SHA-256 digest, obtained out of band, like a fingerprint. At connection time the client recomputes the server's manifest digest and refuses to continue if it differs (`commitments/manifest.py::load_pinned`; `test_stale_manifest_rejected_by_pin`).
+
+**9. Why membership proofs cannot prove a complete search.** A proof says "record 42 is in the database". It does not say "record 42 is among the ten best" or "no better record exists". A server could return ten genuine, perfectly authenticated records that are not the top ten. Proving a top-k is complete would need a proof about *all* M scores. Only the audit (topics 10–17) says anything about the scores, and only probabilistically.
+
+### Probabilistic verification
+
+**10. Probabilistic verification** means accepting a small, quantified chance of being fooled in exchange for a much cheaper check. Testing a few random spots on a long wall is enough to catch a painter who skipped large patches. A painter who skipped one square centimetre might slip through, and the analysis says how likely that is.
+
+**11. Why a random linear combination catches wrong answers.** Correct scores satisfy y = Dq. Multiply both sides by any row vector r: rᵀy = rᵀ(Dq) = (rᵀD)q = w·q. A worked example, which is also a test:
+
+```
+D = [[1,2],[3,4],[5,6]],  q = (2,3)      →  y = Dq = (8, 18, 28)
+r = (2,1,3)                              →  w = rᵀD = (2+3+15, 4+4+18) = (20, 26)
+check:  rᵀy = 16 + 18 + 84 = 118   and   w·q = 40 + 78 = 118     residual 0   ✓
+wrong answer y' = (8, 20, 28):  rᵀy' = 120,  residual = 2                     ✗ caught
+```
+
+A wrong answer y = Dq + e passes only if rᵀe = 0. If r is random and the server picked e without knowing r, that is unlikely: with r_j uniform on (−1, 1) and e nonzero at index j, Pr[r_j e_j lands within τ of what the rest needs] ≤ τ/|e_j|.
+
+**12. Why a known challenge is useless.** If the server knows r = (2, 1, 3), it picks e orthogonal to r, for example e = (1, −2, 0): r·e = 2 − 2 + 0 = 0. The wrong answer y = (9, 16, 28) passes perfectly. A fresh r' = (1, 1, 1) gives r'·e = −1 and catches it (`test_orthogonal_error_escapes_a_known_challenge`). We measured this at full scale: 200 of 200 orthogonal corruptions passed the leaked challenge and 199 or 200 of 200 failed a fresh one. Reusing a challenge and letting the server see the outcome is almost as bad: an adaptive server found an accepted corruption in 29 of 30 runs. Hence the rules: challenges are secret, single-use, from `os.urandom`, and never logged.
+
+**13. Soundness and completeness.**
+- *Completeness*: an honest answer is accepted. Ours fails with probability at most δ = 2⁻³⁰ per challenge, if the error model holds.
+- *Soundness*: a wrong answer is rejected. Ours accepts a wrong answer with probability at most (τ/‖e‖∞ + 2⁻⁵³)ᵏ.
+
+A useful check needs both; "accept everything" is complete but not sound. Example with the diagonal method: τ = 5.9·10⁻⁵ and one score off by 10⁻³ give per-challenge acceptance ≤ 0.059. With k = 4 that is 0.059⁴ ≈ 1.2·10⁻⁵. The measured detection was 94% with k = 1 (theory 94.1%) and 100% of 400 with k = 4.
+
+**14. Why approximate CKKS complicates this.** Freivalds' original check works over exact numbers (a finite field), where an honest answer gives residual *exactly* 0. CKKS adds small errors η, so even an honest y gives ρ = rᵀη ≠ 0, about 10⁻⁵ in size. The client cannot demand ρ = 0; it must accept |ρ| ≤ τ. Any manipulation smaller than τ is then indistinguishable from honest noise. Our measurements: one score changed by 10⁻⁵ is never detected, and 10⁻⁴ is detected 39% of the time (diagonal, k = 1). This is why the finite-field guarantee does not transfer.
+
+**15. Why a numerical tolerance, and how we chose it.** ρ = rᵀη = Σ r_i η_i is a sum of M independent bounded terms. Hoeffding's inequality says such a sum rarely exceeds ‖η‖₂ · √(2 ln(2/δ)). With δ = 2⁻³⁰ the factor is 6.56. We do not know ‖η‖₂ in advance, so we *measured* it:
+- per-score RMS error on calibration queries under three key sets, maximum over the runs;
+- doubled for safety;
+- times √M.
+
+Diagonal, M = 5,000: τ = √5000 × 1.275·10⁻⁷ × 6.56 ≈ 5.9·10⁻⁵. It was then tested on *different* queries with *fresh* keys: 0 false rejections in 24,000 checks, and the largest |ρ|/τ was 0.16. The tolerance was fixed before any attack experiment ran. Code: `verification/tolerance.py::ToleranceModel`, `calibrate_error_rms`.
+
+**16. What offline preprocessing buys.** Computing w = rᵀD costs M·d multiply-adds, as much as the search itself. It is done once, ahead of time, by someone trusted who has D. The client then keeps only the 32-byte seed for r and w (8d bytes): **2,080 bytes per challenge** at d = 256, regardless of M. Without preprocessing, the client would need all of D (5.1 MB) to check anything. Code: `verification/challenge_pool.py::prepare_audit_challenges`, `scripts/trusted_setup.py`.
+
+**17. How the online cost becomes O(M + d).** Online the client computes rᵀy (M multiply-adds) and w·q (d multiply-adds). For M = 5,000 and d = 256 that is 5,256 per challenge, against 1,280,000 to recompute Dq. That is the *operation count*. Measured *time* is a different story. Regenerating r from its seed with SHAKE-256 also costs O(M) and is slow in Python, so with k = 4 the seeded audit took 172 µs, while NumPy recomputed Dq in 17 µs. Storing r instead takes 5.3 µs but 8M more bytes. Lesson: an operation count is not a latency measurement (Figure C).
+
+**18. What the verifier must hold:**
+- the query q, which it has anyway;
+- the decrypted scores y;
+- for each challenge, the seed (to regenerate r) and w;
+- the tolerance τ;
+- the pinned manifest digest, and the binding that ties challenges to that database.
+
+It does **not** need D. Without trusted preprocessing it has no w, and the audit is impossible.
+
+**19. Why the audit is not a zero-knowledge proof.** A zero-knowledge proof is a message from a prover that convinces a verifier while revealing nothing else. In our audit nobody proves anything. The *client* runs a private test using secrets the server never sees, and there is nothing to hide from the client, since it already has q and y. It is also not *publicly verifiable*: a third party without r cannot check it. It is a private, randomized spot-check, closest in spirit to Freivalds' algorithm and to designated-verifier schemes.
+
+### SNARK vocabulary (optional experiment)
+
+**20. An arithmetic circuit** is a computation written using only additions and multiplications over a field, like a spreadsheet whose cells may only add or multiply. The statement "c = a·b mod 17" becomes the cells: product = a·b, and product = 17·quot + c.
+
+**21. R1CS constraints.** A rank-1 constraint system is a list of equations, each of the form (linear combination) × (linear combination) = (linear combination). Additions are free, and every multiplication costs one constraint. Our circuit has one constraint per product a_i·b_j, which is N² of them, plus range-check bits. Measured: 1,300,480 constraints at N = 1024, of which 1,048,576 = 1024² are the products.
+
+**22. A witness** is the full set of values that makes every constraint true, including private helper values the verifier never sees. For 5 · 7 mod 17: 35 = 2 · 17 + 1, so c = 1 and the witness includes quot = 2.
+
+**23. Public inputs** are the parts of the statement the verifier knows and checks against: here a, b and c. A proof verifies only together with *the same* public inputs. Change c and the same proof fails (`TestGroth16RoundTrip`).
+
+**24. What a SNARK proves.** "I know a witness that satisfies this circuit with these public inputs." The proof is Succinct (164 bytes, verified in 0.6–1.0 ms for every N we tried), Non-interactive, and an ARgument of Knowledge, meaning it is sound against computationally bounded provers. Groth16 also needs a trusted setup. Ours is a single-party development setup, so whoever ran it could forge proofs.
+
+**25. Why polynomial rings matter for FHE.** A CKKS ciphertext is a pair of polynomials in R_Q = Z_Q[X]/(X^N + 1), with N = 8192 here. Every homomorphic multiplication by a plaintext is a polynomial multiplication in that ring. If you wanted to *prove* that the server computed correctly, the basic step to prove would be this ring multiplication, repeated thousands of times.
+
+**26. Negacyclic multiplication.** In R_Q, X^N = −1, so terms of degree N or more wrap around with a **minus** sign. With N = 2 and Q = 17:
+
+```
+(1 + 2X)(3 + X) = 3 + X + 6X + 2X² = 3 + 7X + 2X²
+X² = −1:        = 3 + 7X − 2 = 1 + 7X
+```
+
+Also X · X = X² = −1 ≡ 16 (mod 17). Code: `experiments/polynomial_proof/reference.py::negacyclic_mul`.
+
+**27. Why modular arithmetic needs range constraints.** The SNARK checks equations modulo its own prime r ≈ 2²⁵⁴, not modulo Q = 17. Without care the prover can cheat. Take 5 · 7 = 35:
+- c = 18, quot = 1 also satisfies 35 = 17·1 + 18, but 18 is not a residue mod 17;
+- c = −16 (the field element r − 16), quot = 3 satisfies 51 − 16 = 35 in the field.
+
+The circuit blocks both by proving 0 ≤ c ≤ Q − 1. It checks that c *and* Q − 1 − c both fit in a few bits; a "negative" field element needs about 254 bits. It also adds an offset that is a multiple of Q, so the negacyclic sums are never negative, and it refuses any parameters where the numbers could reach r. Then field equality really means integer equality. Both cheats above are tests in `polymul_test.go` (`TestRejects`, `TestNegativeWrapDeterministic`).
+
+**28. Why proving full CKKS is hard.** Measured: one N = 1024 product with a 32-bit Q takes 1.3M constraints, 1.35 s to prove, 23.5 s of setup, a 176 MB proving key and 2,375 MB of memory. CKKS uses N = 8192: about 64 times more constraints per product (an estimate, not run). The modulus is several 40–60-bit primes, and a diagonal query does 512 plaintext products and 45 rotations, each rotation including key switching. On top of that, CKKS is approximate, so "correct" itself must be defined with tolerances. Research systems (Rinocchio, Fiore–Gennaro–Pastro, the CRYPTO 2025 work on approximate schemes) design proof systems for this. A naive circuit is far too slow.
+
+### Putting it together
+
+**29. Privacy and verifiability complement each other.**
+- CKKS answers "can the server see my query?" (no).
+- The Merkle tree answers "is this the document I think it is?" (yes, if the root is trusted).
+- The audit answers "are these scores right?" (probably, if wrong by more than τ).
+
+None of them answers another's question. They also interact. Checking can *leak*: fetching records reveals indices, and a visible rejection is a signal a malicious server can use against CKKS. That is why the client re-keys after rejecting.
+
+**30. What the project actually guarantees:**
+- **Query privacy** against an honest-but-curious server, under Ring-LWE, as long as decrypted scores never return to the server.
+- **Record authenticity**: a fetched record is in the pinned snapshot, under SHA-256 collision resistance, given a trusted manifest digest.
+- **Score integrity, probabilistically**: an error e chosen independently of the secret challenges passes k challenges with probability at most (τ/‖e‖∞ + 2⁻⁵³)ᵏ, given trusted preprocessing.
+
+Not guaranteed:
+- correctness below the noise floor;
+- defence against a server that learns challenges;
+- a complete top-k;
+- confidentiality against an actively malicious server;
+- metadata privacy;
+- any proof of the CKKS computation.
+
+---
+
+## 16. Concept to code (version 2)
+
+| Concept | File | Function |
+|---|---|---|
+| Canonical, length-prefixed record | `commitments/serialization.py` | `DocumentRecord.encode`, `field`, `embedding_bytes` |
+| Leaf and node hashes with domain separation | `commitments/merkle.py` | `hash_leaf`, `hash_parent` |
+| Tree, proof, proof shape from (index, size) | `commitments/merkle.py` | `MerkleTree.prove`, `path_shape`, `verify_membership` |
+| Manifest, digest, pinning | `commitments/manifest.py` | `DatabaseManifest.digest`, `load_pinned` |
+| Checking a fetched record | `commitments/manifest.py` | `verify_record` |
+| Matryoshka derivation from the committed 768-d vector | `commitments/manifest.py` | `derive_dimension` |
+| Challenge from a seed (SHAKE-256) | `verification/challenge_pool.py` | `expand_challenge` |
+| Offline w = rᵀD, single-use pool, ledger | `verification/challenge_pool.py` | `prepare_audit_challenges`, `compute_preprocessed_vector`, `ChallengePool.take` |
+| Hoeffding tolerance, floating-point bound | `verification/tolerance.py` | `ToleranceModel.threshold`, `fp_error_bound`, `gamma` |
+| Residual and audit | `verification/randomized_audit.py` | `calculate_verification_residual`, `verify_result`, `Auditor.audit` |
+| Structure and range checks before the audit | `verification/randomized_audit.py`, `security/authenticated_search.py` | `validate_scores`, `_structure_problem` |
+| Trusted setup | `security/authenticated_search.py`, `scripts/trusted_setup.py` | `trusted_setup` |
+| Authenticated search, re-key on rejection | `security/authenticated_search.py` | `AuthenticatedSearchClient.search`, `_reject`, `fetch_records` |
+| Ciphertext tampering with public keys only | `security/adversary.py` | `add_to_scores`, `drop_last`, `swap`, `modified_database` |
+| Malicious server (experiments and demo only) | `security/malicious_server.py` | `MaliciousSearchServer` |
+| Negacyclic reference, bounds, witness | `experiments/polynomial_proof/reference.py` | `negacyclic_mul`, `bounds`, `witness` |
+| Circuit: range check, offset, quotient equation | `experiments/polynomial_proof/circuits/polymul.go` | `rangeCheck`, `assertNegacyclic`, `NewParams` |
+
+---
+
+## 17. Mock oral defense (version 2)
+
+**Numbers worth memorizing** (FiQA, 5,000 documents, d = 256)
+
+| What | Number |
+|---|---|
+| Merkle proof for 5,000 records / verify time | 13 siblings (416 B) / 4 µs |
+| Tolerance τ, diagonal / packed | 5.9·10⁻⁵ / 3.1·10⁻⁴ |
+| False rejections, honest held-out results | 0 of 54,000 checks |
+| One score off by 10⁻³, detected (diagonal), k = 1 / k = 4 | 94% / 100% |
+| Same, packed | 69% / 99% |
+| Smallest change into the top 10, detected with k = 4 (diagonal / packed) | 97% / 77% |
+| Client storage per challenge | 2,080 B |
+| Added latency for audit plus 10 records, diagonal search | about 1.1 ms on 72 ms |
+| SNARK for one N = 1024 product | 1.3M constraints, 1.35 s to prove, 164 B proof |
+
+**1. Doesn't encryption already protect the result?**
+It protects its *secrecy*, not its *correctness*. The server can add 0.25 to a document's encrypted score using only public operations. We do exactly that in a test, and in the demo with `--simulate-tampering`.
+
+**2. What does a Merkle proof prove, exactly?**
+That this record, with its text, id, embedding hash, model, version and index, is in the snapshot whose manifest digest I pinned. It does not prove the ranking is right, that nothing was left out, or that the document is true.
+
+**3. Why not let the server send you the root?**
+Then the server picks the database. A root only means something if it reached me through a channel the server does not control. So the client pins the manifest digest from trusted preprocessing.
+
+**4. Why prefix leaves with 0x00 and nodes with 0x01?**
+Domain separation. Otherwise a 64-byte internal node (two child hashes) could be passed off as a leaf record, giving a "proof" for a record that does not exist.
+
+**5. What happens with an odd number of documents?**
+The unpaired node moves up unchanged (RFC 6962). Duplicating it, as Bitcoin did, lets two different lists share a root (CVE-2012-2459). The verifier derives the proof's shape from the index and the pinned size, so the server cannot choose it.
+
+**6. Explain your audit in thirty seconds.**
+Offline, someone trusted picks a secret random vector r and stores w = rᵀD. Online, I check that rᵀy ≈ w·q. Correct scores satisfy it up to CKKS noise; a wrong score vector satisfies it only if its error happens to be nearly orthogonal to a random r I never revealed.
+
+**7. Is that Freivalds' algorithm?**
+It is the same idea, a random projection checking a linear map, but not the same algorithm. Freivalds works over exact arithmetic, where the residual must be exactly 0 and the error probability is at most 1/|S|. Ours is approximate. It needs a tolerance, and the guarantee is τ/‖e‖∞ per challenge, which says nothing for errors below τ.
+
+**8. Where does τ come from, and could you have tuned it to look good?**
+Hoeffding's bound times an error level measured on calibration queries, doubled for safety. It was fixed before any attack experiment. Evaluation used different queries and fresh keys, and adversarial data was never used to choose τ.
+
+**9. Did the calibration ever fail?**
+Yes. One packed evaluation key set had 3.7 times the calibration's largest error, so the completeness bound formally did not apply to those queries. Nothing was falsely rejected, because the largest |ρ|/τ was 0.61, but I report it. The cause is unknown.
+
+**10. What is the smallest attack you catch?**
+About τ: 6·10⁻⁵ (diagonal) or 3·10⁻⁴ (packed) for a single score, with probability rising to near 1 by 10⁻³ at k = 4. Below 10⁻⁴ we cannot distinguish cheating from CKKS rounding. That is a limit of any tolerance-based check.
+
+**11. Does that matter for search?**
+Somewhat. Promoting a random document to first place needs a change of about 0.1, which is always caught. Nudging a document just into the top ten needs only about 1.5·10⁻³, and is caught 97% (diagonal) or 77% (packed) of the time with k = 4. Lower CKKS noise means a stronger audit.
+
+**12. What if the server learns r?**
+It adds an error orthogonal to r and passes every time. We demonstrated this: 200 of 200 passed. So r is generated from `os.urandom`, stays on the client, is used once, and is never logged.
+
+**13. And if you reuse r but don't tell the server?**
+Any observable reaction leaks a bit. With accept/reject feedback on a reused r, an adaptive server found a passing corruption in 29 of 30 runs, after a median of a few hundred to a few thousand tries. Single-use challenges prevent this.
+
+**14. Is rejecting dangerous in itself?**
+Yes. CKKS is not secure against chosen ciphertexts, and "did the client reject?" is a decryption-dependent signal. After a rejection the client throws away its keys and starts a new session, so feedback never accumulates against one key. That limits the damage but does not hide the rejection.
+
+**15. Is the audit faster than recomputing Dq?**
+Not usually, in time. With k = 4, regenerating r makes the audit slower than NumPy except at the largest size we tried (M = 10,000, d = 768). Its advantage is memory: 2 KB per challenge instead of the whole database. The O(M + d) count is theory; Figure C shows the measured times.
+
+**16. Is this a zero-knowledge proof or a SNARK?**
+Neither. Nobody proves anything to anybody. The client runs a private test with secrets. It is not publicly verifiable, and there is nothing to hide from the client.
+
+**17. What does your SNARK prove?**
+That c = a·b in Z_Q[X]/(X^N + 1) for given a, b and c, with toy N and a toy single prime Q. Nothing about SEAL ciphertexts, rotations, rescaling or the real server. The setup was single-party and is insecure.
+
+**18. Why not just write `a*b == c` in the circuit?**
+The circuit's arithmetic is modulo a 254-bit prime, not modulo Q. I range-check every coefficient from both sides and write the reduction as an integer equation that provably stays below the field size. Two cheats that satisfy the field equation, an unreduced c + Q and a "negative" field element, are rejected in the tests.
+
+**19. Could you prove the whole search with it?**
+Not this way. Scaling the measured N = 1024 circuit gives about 83M constraints for one 8192-coefficient product modulo one prime. A query needs thousands of such products plus key switching. That is an estimate; I did not run it. Real systems need NTT-friendly circuits and proof systems designed for ring and approximate arithmetic.
+
+**20. What does `--verify` cost in privacy?**
+Fetching records tells the server which ones I looked at, which v1 avoided by keeping texts locally. The server logs the indices so this is visible. Private information retrieval would fix it.
+
+**21. What is genuinely new here?**
+None of the primitives. The contribution is integrating them with encrypted search, analysing the audit when the arithmetic is approximate, and measuring everything on real CKKS outputs, including where it fails.

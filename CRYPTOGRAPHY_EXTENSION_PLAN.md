@@ -53,7 +53,7 @@ Notation: D (M × d, normalized rows), q (unit query), y = Dq.
 gnark v0.16.5, Groth16 over BN254, using gnark's single-party development setup (insecure, educational only).
 
 - **Circuit.** Negacyclic product c = a·b mod (X^N + 1, Q) for a small educational Q. Inputs and outputs are range-checked, and the offset Off = Q·⌈(N−1)(Q−1)²/Q⌉ keeps every coefficient sum non-negative. Quotients are bounded so that Quot·Q + c stays below the field modulus.
-- **Measurements.** N = 4 to 64 or more, if time allows.
+- **Measurements.** N = 4 to 64 or more, if time allows. (Done: N = 4 to 1024; see `experiments/polynomial_proof/README.md`.)
 - **Python reference.** `experiments/polynomial_proof/reference.py`, cross-checked against the Go witness generator.
 
 ## Experiments
@@ -65,7 +65,7 @@ gnark v0.16.5, Groth16 over BN254, using gnark's single-party development setup 
 | 6 | `benchmarks/tampering_benchmark.py` | Attacks A–H; detection rate against magnitude for k = 1, 2, 4, 8; marks each attack as score-level simulation or real ciphertext-level |
 | 6 | `benchmarks/audit_benchmark.py` | Offline cost, storage, online time and full recomputation for M up to 10,000, d from 128 to 768, k from 1 to 8 |
 | 7 | `benchmarks/verification_overhead.py` | End-to-end time for plain, +Merkle, +audit and both, with one-time preprocessing reported separately |
-| 8 | `experiments/polynomial_proof/scripts/bench.sh` | Constraints, setup, proving and verification time, proof size against N |
+| 8 | `experiments/polynomial_proof/scripts/run_snark_bench.py` (the plan named `bench.sh`; a Python runner was used instead) | Constraints, setup, proving and verification time, proof size against N |
 
 Outputs go to `results/verification/{raw,summaries,figures}`. Original artifacts are not touched.
 

@@ -17,4 +17,4 @@ dev = ["pytest>=8", "matplotlib>=3.9", "pandas>=2"]
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "experiments/polynomial_proof/tests"]

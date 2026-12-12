@@ -2,6 +2,8 @@
 
 CipherSearch provides **query-private semantic vector search under an honest-but-curious server model.** It is a course prototype and has not been audited.
 
+Version 2 adds two **integrity** mechanisms against a server that may deviate arbitrarily. See [Integrity (v2)](#integrity-v2) below. They do not make CipherSearch "verifiable FHE": neither proves that the CKKS computation was performed correctly.
+
 ## Threat model
 
 The server follows the protocol but tries to learn the client's query from everything it sees.
@@ -32,9 +34,9 @@ CipherSearch is designed around this: scores are decrypted on the client, ranked
 
 ## What is not protected
 
-1. **Correctness.** Nothing proves that the server computed the right thing. A malicious server can return wrong scores undetected. FHE gives privacy, not integrity; integrity would need verifiable computation.
-2. **A malicious server.** Results are trusted blindly. A server could return a crafted ciphertext and watch how the client reacts, for example which document it fetches next. That is a decryption oracle, and CKKS is not chosen-ciphertext secure.
-3. **What the client does next.** If the client downloads the top result from the same server, the server learns the result. The demo avoids this by keeping public document text locally. A real deployment would need private information retrieval.
+1. **Correctness.** Nothing *proves* that the server computed the right thing. Without `--verify`, a malicious server can return wrong scores undetected. With `--verify`, wrong scores are detected *probabilistically* when they exceed the CKKS noise floor and were chosen without knowledge of the secret challenges (see below). Smaller or adaptive corruptions can pass.
+2. **A malicious server, for confidentiality.** A server could return a crafted ciphertext and watch how the client reacts, for example which document it fetches next or whether it rejects. That is a decryption oracle, and CKKS is not chosen-ciphertext secure. v2 re-keys after every rejection, which limits but does not remove this risk.
+3. **What the client does next.** If the client downloads the top result from the same server, the server learns the result. The default demo avoids this by keeping public document text locally. **`--verify` gives this up on purpose:** it fetches the top records from the server to authenticate them, and the server logs the indices. A real deployment would need private information retrieval.
 4. **Metadata.** Timing, request frequency, sizes, method and dimension are visible. No padding or cover traffic.
 5. **The database, from the client.** The client sees every document's score, and unused packed slots hold further combinations of document coordinates. Repeated queries could reconstruct the embeddings. Acceptable here only because the documents are public.
 6. **The client device.** Malware there sees everything.
@@ -58,3 +60,48 @@ CipherSearch is designed around this: scores are decrypted on the client, ranked
 The randomization test is a sanity check, not a proof of semantic security.
 
 Other choices: the secret key exists only in client memory and is never written to disk; messages use JSON plus raw bytes rather than `pickle`, so a malicious peer cannot run code through deserialization; the server binds to 127.0.0.1 only. SEAL objects pass through short-lived temporary files during serialization because the Python binding only writes to paths; these hold ciphertexts and public keys, never the secret key or the plaintext query.
+
+## Integrity (v2)
+
+Full analysis: [report/verification_extension.md](report/verification_extension.md) §5 and [report/soundness_analysis.md](report/soundness_analysis.md).
+
+**Threat model.** For integrity the server is **malicious**: it may return wrong, stale, replayed, reordered or partial results, search a different database, or serve altered records. For confidentiality the model above still applies.
+
+**Trusted preprocessing is required.** `scripts/trusted_setup.py` must run on the true database, by the client or by someone the client trusts. It writes to `runtime/trusted/`, which Git ignores and which only the client reads:
+- the manifest and its digest, which the client pins;
+- the audit challenges (seed, w = rᵀD).
+
+Without that step neither check means anything. A Merkle root or manifest sent by the server during a search is never trusted. The client compares the server's manifest digest with the pinned one and refuses to connect if they differ.
+
+**What each mechanism guarantees:**
+
+| Mechanism | Guarantees | Does not guarantee |
+|---|---|---|
+| Merkle tree over canonical records, pinned manifest | A fetched record (text, id, embedding hash, model, version, index) is the one in the pinned snapshot, assuming SHA-256 is collision-resistant | Correct scores; correct or complete top-k; truthful documents. Not zero-knowledge. |
+| Secret randomized audit, k challenges | An error e chosen independently of the challenges is accepted with probability at most (τ/‖e‖∞ + 2⁻⁵³)^k. An honest result is rejected with probability at most 2⁻³⁰ per challenge, *if* the CKKS error satisfies the calibrated model. | Errors below τ (about 6·10⁻⁵ for diagonal, 3·10⁻⁴ for packed). Adaptive errors from a server that learns a challenge or gets feedback on a reused one. Public verifiability. The error model itself is empirical. |
+
+**Challenge secrecy rules, and how they are enforced:**
+- Seeds come from `os.urandom` (32 bytes) and are expanded with SHAKE-256. Each challenge is used once. A ledger is fsynced before use, and an exhausted pool stops auditing rather than reusing a challenge.
+- The pool and ledger are files with mode 0600 in a 0700 directory. Their repr omits secrets, and residuals stay out of the repr of audit results.
+- The server process cannot import `ciphersearch.verification`, and no request carries r, w, ρ or the accept/reject outcome.
+- Benchmark outputs contain rates and τ only. Simulations that need reproducibility use explicitly seeded generators and are labelled as simulations.
+
+**Reaction attacks.** A rejection changes client behaviour, which a malicious server can observe. After any rejection the client discards its CKKS keys and reconnects (`AuthenticatedSearchClient._reject`). Feedback is then tied to a key that is never used again. This mitigates, but does not prevent, the leak of one bit per query.
+
+**Demonstrated failure modes (measured, not hypothetical).** A server that knows the challenge can add an error orthogonal to r: 200 of 200 such answers were accepted by the leaked challenge. A server given accept/reject feedback on a reused challenge found an accepted corruption in 29 of 30 runs.
+
+**Not implemented.** Signatures on the manifest (no signature library is installed), TLS, private record retrieval, and any proof of the CKKS computation. `experiments/polynomial_proof/` proves one toy ring multiplication with a single-party development Groth16 setup, which is insecure. It verifies nothing the server produced.
+
+**Additional safeguards and their tests:**
+
+| Safeguard | Check |
+|---|---|
+| Unambiguous length-prefixed record encoding; float32-only embedding bytes | `test_encoding_is_unambiguous`, `test_embedding_encoding_refuses_other_dtypes` |
+| RFC 6962 tree: domain separation, odd leaf promoted not duplicated, shape derived from (index, size) | `test_domain_separation_prefixes`, `test_odd_leaf_is_promoted_not_duplicated`, `test_wrong_direction_rejected`, `test_truncated_or_padded_proof_rejected` |
+| Edited text, embedding, id, index, version and stale snapshots rejected, including a record recomputed by the server | `test_modified_text_rejected` … `test_stale_manifest_rejected_by_pin`, `test_server_recomputed_record_for_modified_text_rejected` |
+| Server-supplied manifest not trusted | `test_stale_manifest_rejected_by_pin`, `test_wrong_size_database_refused_at_connect` |
+| Challenges single-use, from the OS, hidden in repr, stored privately | `test_each_challenge_is_used_once`, `test_seeds_come_from_the_os_and_are_distinct`, `test_repr_hides_secret_material`, `test_private_storage_round_trip_and_ledger` |
+| No audit secret reaches the server; the server cannot import the verifier | `test_no_audit_secret_ever_reaches_the_server`, `test_server_never_imports_the_verification_package`, `test_server_process_does_not_import_the_client_module[malicious_server]` |
+| Re-key after rejection | `test_rejection_triggers_a_new_key_and_session` |
+| Real-CKKS tampering through public operations caught (add_plain, drop, swap, replay, wrong key, wrong database) | `tests/test_tampering.py`, `tests/test_authenticated_search.py` |
+| A known challenge is defeated, as the analysis predicts | `test_orthogonal_error_escapes_a_known_challenge` |

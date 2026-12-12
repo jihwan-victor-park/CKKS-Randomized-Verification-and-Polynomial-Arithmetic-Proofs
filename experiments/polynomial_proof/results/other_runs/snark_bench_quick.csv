@@ -1,0 +1,5 @@
+circuit,n,q_bits,constraints,plonk_constraints,public_inputs,secret_inputs,compile_ms,setup_ms,witness_ms,prove_ms,prove_ms_min,verify_ms,verify_ms_min,proof_bytes,vk_bytes,pk_bytes,peak_rss_mb,reps,all_verified
+polymul,4,32,956,1868,12,4,2.53,42.00,0.026,2.112,1.850,0.643,0.635,164,716,182131,21.1,2,true
+polymul,16,32,4048,7920,48,16,5.39,137.49,0.053,5.685,5.568,0.705,0.684,164,1868,744763,25.2,2,true
+polymul,64,32,19392,38080,192,64,28.62,572.53,0.143,25.774,25.023,0.605,0.604,164,6476,3725211,61.4,2,true
+ctptmul,16,32,12651,21306,65,49,12.22,389.12,0.150,27.579,27.005,0.611,0.611,164,2412,2433747,49.4,2,true

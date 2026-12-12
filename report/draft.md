@@ -1,4 +1,6 @@
-# CipherSearch: Query-Private Semantic Search with CKKS
+# CipherSearch: Efficient and Auditable Privacy-Preserving Semantic Search Using Homomorphic Encryption and Cryptographic Verification
+
+> **v2 note.** Sections 1–10 are the v1 report (query privacy and performance, RQ1–RQ4), unchanged except for this note and the pointers below. The integrity extension (RQ5–RQ8: Merkle-authenticated records, a private randomized audit of the scores, tampering experiments, and an optional SNARK for one ring multiplication) is written up in [verification_extension.md](verification_extension.md), with proofs in [soundness_analysis.md](soundness_analysis.md). Title under consideration; v1 title: *CipherSearch: Query-Private Semantic Search with CKKS*.
 
 *Victor Park · CPSC 4410 final project · December 2026 · DRAFT*
 
@@ -249,7 +251,7 @@ CipherSearch provides query-private semantic vector search under an honest-but-c
 
 **What is not protected:**
 
-- *Integrity.* A dishonest server can return wrong scores undetected. Privacy and integrity are separate properties; integrity would require verifiable computation.
+- *Integrity.* A dishonest server can return wrong scores undetected. Privacy and integrity are separate properties; integrity would require verifiable computation. *(v2: partly addressed, with stated limits, in [verification_extension.md](verification_extension.md): records are authenticated against a pinned Merkle root, and scores are audited probabilistically above the CKKS noise floor.)*
 - *Active attacks.* CKKS is not secure against chosen ciphertexts. A malicious server could send crafted results and watch how the client reacts.
 - *Later actions.* Downloading the top document from the same server reveals the result.
 - *Metadata.* Timing, sizes and query frequency are visible.
@@ -259,7 +261,7 @@ CipherSearch provides query-private semantic vector search under an honest-but-c
 
 ## 9. Future work
 
-- **Integrity:** prove that the server evaluated the circuit correctly.
+- **Integrity:** prove that the server evaluated the circuit correctly. *(v2 takes a first, partial step; see [verification_extension.md](verification_extension.md).)*
 - **Private document retrieval:** fetch the chosen document without revealing which one.
 - **Linear schemes:** compare with a Tiptoe-style design on the same data.
 - **Sublinear search:** cluster the documents. Naively this leaks the query's topic, because the client names a cluster.
@@ -270,7 +272,7 @@ Encrypted semantic search over thousands of documents is practical on a laptop i
 
 ## AI assistance
 
-The code, experiments and a draft of this report were produced with Claude Code (Anthropic). *[Victor: revise this statement to match the course policy and to describe your own contribution.]*
+The code, experiments and a draft of this report were produced with Claude Code (Anthropic). This includes the v2 integrity extension: the Merkle commitment, the randomized audit and its analysis, the tampering and overhead experiments, the gnark circuit, and the drafts of verification_extension.md and soundness_analysis.md. *[Victor: revise this statement to match the course policy and to describe your own contribution — which design decisions, checks and text are yours.]*
 
 ## References
 
