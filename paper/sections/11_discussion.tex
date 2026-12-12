@@ -1,0 +1,74 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Does selective cryptography give a better balance?}
+
+Our hypothesis was that applying expensive cryptography only where a task's privacy requirement
+demands it beats using one architecture for everything. The evidence supports a narrower version
+of it.
+
+\paragraph{Where it holds.} Against uniform encryption, selection wins clearly. Using D for
+everything it can run cost \VRatioAllEncHybrid$\times$ the hybrid's modelled marginal cost. It
+added seconds of latency to every task and still could not run the structured tasks. Against
+uniform conventional retrieval, the hybrid removed all \VViolConv{} policy violations of the
+100-task day for \VRatioHybridConv$\times$ the marginal cost, and both amounts are fractions of a
+cent per day. The privacy constraint never had to be traded away, because cost never entered it.
+
+\paragraph{Where it needs qualification.} Most of the privacy in our hybrid comes from \emph{not
+sending data}, not from cryptography. Personal email, notes, calendar and transactions were
+searched on the device, which was the fastest and cheapest option, and no protocol was needed.
+Once a verified copy of the research corpus was available locally, the router sent every task to
+B. Encrypted retrieval earned its place only for remote data that the device cannot or may not
+hold. In our setting, only the research corpus needed it, and only under the assumption that
+it could not be copied. For a copyable public corpus, downloading it once matched
+the egress of about \VBreakReplicaC{} CKKS queries or \VBreakReplicaD{} PIR queries.
+
+\paragraph{Where it fails.} Hidden access (D) was not affordable for one user in our prototype.
+Its marginal cost per query was small, but keeping the PIR database resident would cost about
+\VResidentPirUsd{} per month. Its latency, about 5\,s, exceeded the budget we had set in advance,
+so the router held those tasks. A provider serving many users could amortize the resident state.
+Precisely for that reason, PIR is a service a provider would have to choose to offer; a user
+cannot obtain it alone.
+
+\paragraph{What this means for the motivating question.} For everyday personal tasks, the
+affordable way to reduce reliance on a trusted provider is to keep personal data and retrieval
+local. Routing can be decided on the device by simple rules, without sending the task anywhere.
+Cryptographic retrieval is the right tool for a specific, real case: querying a remote,
+non-copyable corpus when the question itself is sensitive, such as an investor's research
+questions against a licensed database. There, CKKS hides the query at \VLatFiqaC\,ms per query on loopback against \VLatFiqaA\,ms for
+conventional retrieval (\VWanFiqaC{} against \VWanFiqaA\,ms in our WAN model).
+Hiding which records were read as well costs seconds and substantial provider memory with the
+techniques we implemented. None of this addresses the generation step. If a cloud model writes
+the answer, it sees what it is given.
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \emph{Data.} Personal data is synthetic and template-based. Absolute retrieval scores do
+  not predict quality on real mail. The task mixes (share of sensitive and hide-access tasks) are
+  assumptions, so we report several.
+  \item \emph{Machine and conditions.} All measurements come from one laptop, on battery, with
+  other applications running and swap nearly full. We reran the FiQA measurements under a
+  pre-set rule after the first run was visibly disturbed. Variance was still higher than on an
+  idle machine, and samples were small: 30 queries per configuration, and 6 executed D tasks on
+  the hidden-access day.
+  \item \emph{Network and money.} Latency was measured on loopback. Wide-area latency and every
+  dollar figure are modelled. The model charges one laptop core as one cloud vCPU and assumes the
+  client's power draw. Free tiers, reserved pricing and hardware costs are excluded.
+  \item \emph{Scope.} No language model was run, so we compare retrieval with retrieval only. PIR
+  with large records was not run at $M=10{,}000$ because of memory. The encrypted-database
+  experiment uses one key and covers semantic search only. Sensitivity escalation is a set of
+  regular expressions and a watchlist.
+  \item \emph{Security model.} Confidentiality is argued against an honest-but-curious provider.
+  Integrity guarantees are conditional and statistical. We did not analyse timing side channels or
+  traffic patterns beyond message sizes.
+\end{itemize}
+
+\subsection{Future work}
+
+The most useful next steps are: (i) a shared PIR service measured with many simulated users, and
+a scheme with a smaller server representation \citep{henzinger2023simplepir}; (ii) a local
+language model for generation, so that the whole pipeline can stay on the device and its cost and
+quality can be compared with cloud generation; (iii) encrypted structured queries for the few
+personal tasks that would benefit from a server; (iv) multi-key or threshold encryption for
+shared encrypted indices; and (v) with participants' consent, a study of how often real agent
+tasks fall into each sensitivity class, which our mixes only assume.

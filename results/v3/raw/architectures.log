@@ -1,0 +1,9 @@
+[v3] email M=100: setup done, provider RSS 137 MB
+[v3] email M=100: 8 queries done
+[v3] email M=1000: setup done, provider RSS 191 MB
+[v3] email M=1000: 30 queries done
+[v3] email M=10000: setup done, provider RSS 1053 MB
+[v3] email M=10000: 30 queries done
+[v3] fiqa M=5000: setup done, provider RSS 608 MB
+[v3] fiqa M=5000: 30 queries done
+[v3] wrote 588 rows

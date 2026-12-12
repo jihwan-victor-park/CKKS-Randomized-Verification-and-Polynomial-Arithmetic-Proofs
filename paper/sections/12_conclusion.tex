@@ -1,0 +1,15 @@
+\section{Conclusion}\label{sec:conclusion}
+
+We asked whether AI retrieval infrastructure can reduce users' reliance on trusted providers
+while staying affordable and useful. We built a benchmark of everyday agent tasks and compared
+four retrieval architectures on the same queries: conventional, local, CKKS encrypted search, and
+encrypted search with PIR. We also built a router that treats privacy as a constraint rather than
+a cost. Encrypted search kept rankings identical to plaintext search and hid the query for about an
+order of magnitude more latency than conventional retrieval. PIR also hid which records were read,
+but cost seconds per query and gigabytes of provider memory. The router executed \VDailyTasks{}
+tasks without exposing any sensitive task text to the provider.
+
+The most affordable privacy came from keeping personal data and retrieval on the device.
+Cryptography mattered for a narrower and real case: sensitive questions against remote data that
+cannot be copied. We hope the benchmark, the exposure audit and the cost model make it easier to
+ask, for a given task, which of these tools it actually needs.

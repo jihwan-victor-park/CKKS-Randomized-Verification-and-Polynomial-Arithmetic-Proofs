@@ -1,0 +1,76 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{textcomp}
+
+\setlist{leftmargin=*,itemsep=1pt,topsep=3pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\graphicspath{{./}}
+
+\input{tables/numbers.tex}
+
+\title{\textbf{CipherSearch: Towards Affordable, Privacy-Preserving\\AI Agent Infrastructure}\\[4pt]
+\large An Experimental Study of Cryptographic Privacy, Computational Integrity,\\and Cost in
+Everyday AI Workflows}
+\author{Victor Park\\ \small CPSC 4410/5410 Final Project, Yale University\\
+\small \emph{Draft for the author's review; see the AI assistance disclosure.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+AI agents become more useful the more of a user's data they can read, and most of them read it
+on a provider's servers. We ask whether retrieval for everyday agent tasks can rely less on
+trusting the provider while remaining affordable. We built a labelled, synthetic benchmark of
+email, scheduling, personal-finance, investment-research and memory tasks. On it we compared four
+architectures on identical queries: conventional remote retrieval, local retrieval, CKKS
+encrypted search (CipherSearch), and encrypted search with BFV-based private information
+retrieval (PIR) of padded, Merkle-authenticated records. A deterministic local router treats
+privacy as a hard constraint and minimizes modelled cost among the architectures that satisfy it.
+Encrypted search returned the same rankings as plaintext search and hid the query at
+\VLatFiqaC\,ms per query on a 5{,}000-document corpus, against \VLatFiqaA\,ms for conventional
+retrieval. Adding PIR hid which records were read, but took \VLatFiqaD\,ms and
+\VPirStoredFiqaGB\,GB of precomputed provider state. Over \VDailyTasks{} routed tasks, the emulated
+provider's logs contained none of the sensitive task texts. The hybrid had no policy violations at
+\VRatioHybridConv$\times$ the modelled marginal cost of sending everything to the provider, while
+encrypting every task it could cost \VRatioAllEncHybrid$\times$ as much as the hybrid. Most of the privacy came from keeping personal data
+local, however. Cryptographic retrieval paid off for a narrower case: sensitive questions against
+remote data that cannot be copied. Absolute dollar amounts are modelled, and much smaller than the
+fixed cost of keeping PIR state resident.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related}
+\input{sections/03_crypto}
+\input{sections/04_system}
+\input{sections/05_integrity}
+\input{sections/06_router}
+\input{sections/07_method}
+\input{sections/08_results}
+\input{sections/09_security}
+\input{sections/10_snark}
+\input{sections/11_discussion}
+\input{sections/12_conclusion}
+\input{sections/13_ai_disclosure}
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\normalsize
+\appendix
+\input{appendix/A_soundness}
+\input{appendix/B_reproducibility}
+
+\end{document}

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-11. Nothing is marked done unless it was run.
+Last updated: 2026-12-11 (v3). Nothing is marked done unless it was run.
 
 ## Milestones
 
@@ -28,6 +28,45 @@ Plan: [CRYPTOGRAPHY_EXTENSION_PLAN.md](CRYPTOGRAPHY_EXTENSION_PLAN.md). Report: 
 | 5 | Integration and demo | Done | `run_demo.py --verify`, `--simulate-tampering`; `tests/test_authenticated_search.py` (separate server processes, honest and malicious) |
 | 6 | Documentation | Done | This file, README, SECURITY, LEARNING_GUIDE §15–17, report, figures A–G |
 | 7 | Optional SNARK (RQ8) | Done, toy scope | `experiments/polynomial_proof/`: gnark circuit, 9 Go tests, 29 Python tests, `results/snark_bench.csv` (24 configurations, all proofs verified) |
+
+## v3: affordable, privacy-preserving agent infrastructure (branch `affordable-agent-infra`)
+
+Plan: [V3_RESEARCH_PLAN.md](V3_RESEARCH_PLAN.md). Paper draft: [paper/main.pdf](paper/main.pdf) (sources in `paper/`; every number comes from `paper/make_numbers.py`).
+
+| # | Milestone | Status | Evidence |
+|---|---|---|---|
+| E0 | Preserve and verify | Done | Branch created from `cryptographic-verification` at `347d804` with a clean tree; 292 tests passed first; v2 numbers recomputed from raw CSVs |
+| E1 | Synthetic workloads | Done | `src/ciphersearch/workloads/`, `scripts/make_workloads.py` (10,000 emails / 982 queries, 2,000 notes / 88 queries, 75 events, 649 transactions; hashes in `data/workloads/manifest.json`) |
+| E2–E3 | A/B/C/D on identical queries | Done | `results/v3/raw/architectures_combined.csv` (FiQA from the steadier rerun, see `other_runs/README.md`) |
+| E4 | Router on daily mixes | Done | `daily_decisions.csv`, `daily_privacy_audit.json` (0 sensitive texts seen in 360 + 100 executed tasks), `daily_policies.csv` (modelled) |
+| E5 | Cost model and break-even | Done (modelled) | `src/ciphersearch/agent/costs.py`, `paper/tables/policies.tex`, `breakeven.tex` |
+| E6 | BFV PIR | Done | `src/ciphersearch/pir/`, `tests/test_pir.py`, `pir_scaling.csv` (every fetch exact, noise budget ≥ 10 bits) |
+| E7 | Encrypted document embeddings | Done | `experiments/encrypted_database/ct_ct_search.py`, `encrypted_database.csv` |
+| E8 | Paper and figures | Draft | `paper/main.pdf` (20 pages incl. references and appendix), figures 1–10 |
+| P9 | UI / MCP demo | Not done | Out of time; not attempted |
+
+### Tests (v3)
+
+`pytest`: **326 passed** (2026-12-11), including `tests/test_pir.py` (11), `tests/test_router.py` (18 with parametrized cases) and `tests/test_workloads.py` (5). Go tests unchanged.
+
+### Known issues (v3)
+
+- **Machine conditions.** Every v3 measurement ran on battery, with other applications open and swap nearly full. The first FiQA run was visibly disturbed and was replaced by a steadier rerun under a rule fixed in advance. Both runs are kept.
+- **Provider RSS is unreliable** under macOS memory compression. PIR memory is reported as computed plaintext bytes.
+- **PIR with 12,288-byte records was not run at M = 10,000** (upper bound 3.2 GB of precomputed plaintexts: 3 chunks × 4,096 diagonals × 262 KB).
+- **Two audit bugs were found and fixed.** (1) The exposure and leak audits matched text inside `json.dumps`, which escapes typographic quotes. 36 of 648 FiQA questions were affected, and the audit reported 58/64 instead of 64/64 for A. (2) The daily generator could draw the same question as a public and a confidential task, which caused one false "leak". Both audits were re-executed. See `results/v3/raw/other_runs/README.md`.
+- **Hide-access tasks are held at the pre-set 5 s budget.** D's FiQA latency is 5.45 s. A separately labelled day with a 10 s budget exercises D.
+- **Dollar figures are modelled.** An M6 core is charged as one vCPU, and client power (15 W) is assumed.
+- **The v2 `--verify` index leak** is what D addresses, at the measured cost.
+- **The paper is longer than the 10–12 pages suggested**: about 15 pages of body text. Candidates to cut: §2 detail, §9, §10.
+
+### Remaining, for Victor (v3)
+
+- [ ] Rewrite §1.1 (motivation) in your own words. It is a draft based only on what you told me.
+- [ ] Complete the AI-assistance disclosure (`paper/sections/13_ai_disclosure.tex`); the bracketed part must be yours.
+- [ ] Read the paper against `paper/tables/numbers.tex` and the CSVs; decide what to cut.
+- [ ] Work through `LEARNING_GUIDE.md` Part III and its oral-defense questions.
+- [ ] Everything is committed locally on `affordable-agent-infra`; nothing has been pushed or submitted.
 
 ## Tests
 

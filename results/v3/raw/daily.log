@@ -1,0 +1,7 @@
+[daily] executed n10_s0.5: leaked=0 also_public=0
+[daily] executed n50_s0.5: leaked=0 also_public=0
+[daily] executed n100_s0.2: leaked=0 also_public=0
+[daily] executed n100_s0.5: leaked=0 also_public=0
+[daily] executed n100_s0.8: leaked=0 also_public=0
+[daily] executed n100_s0.5_hidden10s: leaked=0 also_public=0
+[daily] done

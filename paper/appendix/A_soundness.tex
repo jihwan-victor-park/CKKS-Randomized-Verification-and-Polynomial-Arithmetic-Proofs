@@ -1,0 +1,62 @@
+\section{Analysis of the Randomized Audit}\label{app:soundness}
+
+This appendix restates the second-stage analysis, which we re-checked line by line for this paper
+and found correct. One assumption, that SHAKE-256 output is pseudorandom, was implicit and is now
+stated.
+
+\paragraph{Setting.} $D\in\mathbb R^{M\times d}$ has unit-norm rows, $q$ is a unit vector, the
+client decrypts $y$, and $e=y-Dq$. Each $r_i$ is drawn independently and uniformly from the grid
+$G=\{(2u+1-2^{53})/2^{53}:u=0,\dots,2^{53}-1\}\subset(-1,1)$, which has spacing $2^{-52}$, mass
+$2^{-53}$ per point, is symmetric about 0 and is exactly representable in float64. The
+implementation expands a 32-byte seed with SHAKE-256. The bounds below therefore hold for the
+implementation only under the assumption that SHAKE-256 output is indistinguishable from
+uniform. The client computes $\hat\rho\approx\rho=r^\top y-w\cdot q$ with $w=r^\top D$ and accepts if
+$|\hat\rho|\le\tau$.
+
+\paragraph{Identity.} $r^\top(Dq)=\sum_i r_i\sum_j D_{ij}q_j=\sum_j(\sum_i r_iD_{ij})q_j=w\cdot q$, so
+$\rho=r^\top e$.
+
+\paragraph{Rounding.} By the standard dot-product bound $|\mathrm{fl}(x^\top y)-x^\top y|\le
+\gamma_n|x|^\top|y|$ with $\gamma_n=nu/(1-nu)$, $u=2^{-53}$ \citep{higham2002}, and accounting for
+the rounding inside $w$ and the final subtraction, with $|y_i|\le s=1.001$ enforced beforehand,
+\[
+|\hat\rho-\rho|\le\varepsilon_{\mathrm{fp}}=(\gamma_M s+\gamma_M+\gamma_d+u(s+1))\,M\,(1+\gamma_M)(1+\gamma_d),
+\]
+which is \VEpsFp{} at $M=5000$, $d=256$.
+
+\paragraph{Completeness.} \emph{Assumption H:} the honest error $\eta$ satisfies $\|\eta\|_2\le
+B=\sqrt M\hat\sigma$ and is independent of $r$. The terms $X_i=r_i\eta_i$ are independent, have
+mean zero and lie in $[-|\eta_i|,|\eta_i|]$. Hoeffding's inequality \citep{hoeffding1963} gives
+$\Pr[|\sum_iX_i|\ge t]\le2\exp(-2t^2/\sum_i(2\eta_i)^2)=2\exp(-t^2/(2\|\eta\|_2^2))$. With
+$t=B\sqrt{2\ln(2/\delta)}\ge\|\eta\|_2\sqrt{2\ln(2/\delta)}$, the probability is at most $\delta$.
+Assumption H is an empirical model, not a proven CKKS bound. For packed search, it failed for
+\VViolQueries{} of \VViolEvalQueries{} evaluation queries: one key set produced an error
+\VViolFactor{} times the calibration maximum. No check was rejected, but for those queries the
+guarantee did not apply.
+
+\paragraph{Soundness, one challenge.} \emph{Assumption S:} $e$ is fixed independently of $r$.
+\begin{enumerate}
+  \item Accepting implies $|r^\top e|\le\tau':=\tau+\varepsilon_{\mathrm{fp}}$.
+  \item Let $j$ maximize $|e_j|=\|e\|_\infty>0$. Condition on $r_i$ for $i\neq j$, and let
+  $c=\sum_{i\ne j}r_ie_i$. Acceptance requires $r_j\in[(-\tau'-c)/e_j,(\tau'-c)/e_j]$, an interval
+  of length $L=2\tau'/|e_j|$.
+  \item That interval contains at most $L\cdot2^{52}+1$ grid points, each of mass $2^{-53}$, so the
+  conditional probability is at most $L/2+2^{-53}=\tau'/\|e\|_\infty+2^{-53}$.
+  \item The bound holds for every $c$, hence unconditionally:
+  $\Pr[\mathrm{accept}]\le\min\{1,(\tau+\varepsilon_{\mathrm{fp}})/\|e\|_\infty+2^{-53}\}$.
+\end{enumerate}
+The bound is tight when $e$ has one non-zero entry. For diagonal search at $M=5000$ and a single
+corrupted score of $10^{-3}$, it predicts detection of at least \VBoundDiagMilli; we measured
+\VDetDiagMilli.
+
+\paragraph{Soundness, $k$ challenges.} If $e$ is fixed independently of $k$ mutually independent
+challenges, the acceptance events are independent given $e$, so $\Pr[\text{all accept}]\le
+((\tau+\varepsilon_{\mathrm{fp}})/\|e\|_\infty+2^{-53})^k$. The product is valid only if the same
+$e$ is tested by every challenge and no challenge influenced $e$. A reused challenge, or one whose
+accept/reject outcome the provider observes before choosing a later error, breaks the
+independence. Both were demonstrated as attacks in the second stage.
+
+\paragraph{Contrast.} Over a finite field, a non-zero $e$ passes a uniformly random $r$ with
+probability exactly $1/p$, regardless of its size. With approximate arithmetic, the check needs a
+tolerance, and the soundness error depends on $\|e\|_\infty/\tau$. Errors no larger than $\tau$
+are not detected by design.

@@ -1,0 +1,11 @@
+category,task,latency_ms_median,precision,recall,exact,predicted,truth
+scheduling,events needing preparation tomorrow,0.0009585055522620678,1.0,1.0,True,1,1
+scheduling,overlapping meetings this week,0.0112500274553895,1.0,1.0,True,2,2
+finance,recurring subscriptions and bills,0.821083493065089,1.0,1.0,True,9,9
+finance,transportation transactions,0.04879152402281761,1.0,1.0,True,152,152
+finance,"reimbursable, Boston trip (date+category+city rule)",0.007208000170066953,1.0,1.0,True,9,9
+finance,"reimbursable, Boston trip (date+category only)",0.0038750004023313522,0.75,1.0,False,12,9
+finance,"reimbursable, Chicago trip (date+category+city rule)",0.007791502866894007,1.0,1.0,True,9,9
+finance,"reimbursable, Chicago trip (date+category only)",0.004208995960652828,0.6,1.0,False,15,9
+finance,"reimbursable, Austin trip (date+category+city rule)",0.0072499969974160194,1.0,1.0,True,9,9
+finance,"reimbursable, Austin trip (date+category only)",0.0036249984987080097,0.8181818181818182,1.0,False,11,9

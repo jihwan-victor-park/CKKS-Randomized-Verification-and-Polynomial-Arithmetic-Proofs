@@ -1,0 +1,43 @@
+[
+  {
+    "corpus": "fiqa",
+    "size": 5000,
+    "trusted_commit_ms": 30.515874968841672,
+    "trusted_challenge_s": 0.028798582963645458,
+    "challenges": 336,
+    "challenge_state_bytes": 698880,
+    "ckks_session_ms": 203.7332920008339,
+    "ckks_keygen_ms": 16.107833,
+    "ckks_eval_key_bytes": 1395544,
+    "pir_session_ms": 33.24399999110028,
+    "pir_galois_key_bytes": 2168004,
+    "pir_layout": {
+      "num_records": 5000,
+      "slots_per_record": 4096,
+      "records_per_column": 1,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 8377913,
+        "record_bytes": 12288,
+        "records_per_column": 1,
+        "columns": 5000,
+        "stored_plaintext_bytes": 1909456896,
+        "precompute_s": 2.6399778749910183,
+        "total_setup_s": 2.8730243340251036
+      }
+    },
+    "bulk_download_bytes": 19670133,
+    "bulk_download_ms": 20.78058396000415,
+    "bulk_verify_ms": 41.06754099484533,
+    "local_prepare_ms": {
+      "256": 6.6712499829009175,
+      "768": 17.90108304703608
+    },
+    "local_index_bytes_768": 30720000,
+    "embeddings_float32_bytes": 15360000,
+    "provider_rss_mb": 576.765625
+  }
+]

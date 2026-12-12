@@ -1,0 +1,34 @@
+\section{How Far Is a Proof of the Search?}\label{sec:snark}
+
+The audit gives a designated-verifier, conditional guarantee. A succinct proof that the provider
+computed the encrypted search correctly would give a publicly verifiable one. In the second stage
+of this project, we wrote a Groth16 \citep{groth2016} circuit in gnark \citep{gnark} (BN254) to measure the first step toward
+such a proof. The circuit proves one negacyclic multiplication $c=a\cdot b$ in $\mathbb
+Z_Q[X]/(X^N+1)$, for one toy prime $Q$ and $N\le\VSnarkMaxN$. Arithmetic modulo $Q$ must be
+emulated inside a field of about $2^{254}$ elements. The circuit therefore range-checks every
+coefficient from both sides, adds a multiple of $Q$ to make the signed sum non-negative, checks
+integer division with a witnessed quotient, and refuses parameters for which any intermediate
+value could wrap around the field. A second circuit proves one RNS limb of a
+ciphertext--plaintext product with a hidden, committed plaintext.
+
+\VSnarkAllVerified{} \VSnarkProofs{} proofs verified (\cref{fig:snark}). At $N=\VSnarkMaxN$ with
+a 32-bit $Q$, the circuit has \VSnarkConstraints{} constraints. Proving takes \VSnarkProveS\,s,
+verification \VSnarkVerifyMs\,ms and the proof is \VSnarkProofBytes{} bytes. The proving key is
+\VSnarkPkMB\,MB and the prover's peak memory was \VSnarkRssMB\,MB. The constraint count grows as
+$N^2$, as expected for schoolbook multiplication. One product at the ring dimension we actually
+use ($N=8192$) would therefore need about \VSnarkExtrapEightK{} million constraints per prime.
+That is an extrapolation, not a measurement. One search performs hundreds of such products,
+plus rotations, key switching and rescaling, none of which the circuit covers.
+
+So this experiment proves a toy relation. It does not prove anything about the search that
+CipherSearch runs, and its single-party setup would let the benchmark operator forge proofs. It
+shows that the bottleneck is foreign-field arithmetic and quadratic multiplication. Dedicated constructions for verifiable approximate homomorphic
+encryption \citep{cascudo2025} are the more promising route than generic circuits like ours.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig09_snark.pdf}
+\caption{Groth16 (gnark, BN254) for one negacyclic polynomial product with toy parameters
+(second-stage data): constraints and proving time against $N$. All proofs verified. This is not
+a proof of the encrypted search.}
+\label{fig:snark}
+\end{figure*}

@@ -105,3 +105,20 @@ Without that step neither check means anything. A Merkle root or manifest sent b
 | Re-key after rejection | `test_rejection_triggers_a_new_key_and_session` |
 | Real-CKKS tampering through public operations caught (add_plain, drop, swap, replay, wrong key, wrong database) | `tests/test_tampering.py`, `tests/test_authenticated_search.py` |
 | A known challenge is defeated, as the analysis predicts | `test_orthogonal_error_escapes_a_known_challenge` |
+
+## Version 3: architectures and the router
+
+Version 3 compares four retrieval architectures. It also adds a local router that chooses among them per task, treating privacy as a hard constraint. Confidentiality is argued against an honest-but-curious provider, as before.
+
+| Architecture | Retrieval provider sees | Assumption | Still visible |
+|---|---|---|---|
+| A, conventional | Task text, embedding, scores, results | The provider's policies and controls | Everything |
+| B, local | Nothing per query (a one-time corpus download, if any) | The device is trusted | That the corpus was downloaded |
+| C, CipherSearch | CKKS ciphertexts; then the indices of the fetched records | RLWE (IND-CPA) | Fetched indices, timing, sizes, identity |
+| D, CipherSearch + PIR | CKKS and BFV ciphertexts only | RLWE; records padded to one size | Number and timing of fetches, identity |
+
+- **PIR (D)** returns padded records with Merkle proofs. Response sizes do not depend on the index. Serialized sizes vary by under 1% because of SEAL's compression, and the variation is independent of the index. PIR does not hide that fetches happened, when, how many, or from whom.
+- **The router** runs locally, uses no model and opens no connection (tested). Escalation only raises sensitivity: regular expressions plus a watchlist. Unknown sensitivity means local or held. A sensitive task without any trigger can still be misclassified as public. The user's declared sensitivity is the real safeguard.
+- **Encrypted document embeddings (E7)** use the client's own single key. This is not a multi-user private database.
+- **The language model is out of scope.** If a cloud model receives the instruction or the retrieved text, it sees them. Private retrieval protects only the retrieval step.
+- **The exposure audit** searches the emulated provider's logs for query text and indices. It checks the prototype against its own claims. It is not a model of any company's deployment.

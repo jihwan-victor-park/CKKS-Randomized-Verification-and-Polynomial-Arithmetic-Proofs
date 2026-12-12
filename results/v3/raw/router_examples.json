@@ -1,0 +1,1337 @@
+[
+  {
+    "task": "t101-000",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t101-001",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t101-002",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t101-003",
+    "category": "memory",
+    "arch": "B_local",
+    "sensitivity": "PRIVATE",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "would upload the user's private records",
+      "C_ckks": "would upload the user's private records",
+      "D_ckks_pir": "would upload the user's private records"
+    },
+    "estimates": {
+      "B_local": {
+        "latency_ms": 10.802374978084117,
+        "cost_usd": 8.301213333333299e-09,
+        "ndcg": 0.8716926945124428,
+        "dimension": 768,
+        "note": "latency from email M=10000"
+      }
+    },
+    "explanation": "B local: cheapest of 1 feasible ($8.30e-09/task, ~11 ms)",
+    "stays_local": "task text, embedding, records and results",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t101-004",
+    "category": "research",
+    "arch": "C_ckks",
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [
+      "text contains money amount"
+    ],
+    "excluded": {
+      "A_conventional": "provider would observe query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "C_ckks": {
+        "latency_ms": 87.00091647915542,
+        "cost_usd": 2.5439274431944442e-05,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "C CipherSearch (CKKS): cheapest of 1 feasible ($2.54e-05/task, ~87 ms)",
+    "stays_local": "task text, plaintext embedding, scores and ranking",
+    "sent_remote": "a CKKS-encrypted embedding, then the ids of the fetched records (Merkle-checked)"
+  },
+  {
+    "task": "t101-005",
+    "category": "email",
+    "arch": "B_local",
+    "sensitivity": "PRIVATE",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "would upload the user's private records",
+      "C_ckks": "would upload the user's private records",
+      "D_ckks_pir": "would upload the user's private records"
+    },
+    "estimates": {
+      "B_local": {
+        "latency_ms": 10.802374978084117,
+        "cost_usd": 8.301213333333299e-09,
+        "ndcg": 0.7693802074246539,
+        "dimension": 768,
+        "note": ""
+      }
+    },
+    "explanation": "B local: cheapest of 1 feasible ($8.30e-09/task, ~11 ms)",
+    "stays_local": "task text, embedding, records and results",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t101-006",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t101-007",
+    "category": "research",
+    "arch": "C_ckks",
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "C_ckks": {
+        "latency_ms": 87.00091647915542,
+        "cost_usd": 2.5439274431944442e-05,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "C CipherSearch (CKKS): cheapest of 1 feasible ($2.54e-05/task, ~87 ms)",
+    "stays_local": "task text, plaintext embedding, scores and ranking",
+    "sent_remote": "a CKKS-encrypted embedding, then the ids of the fetched records (Merkle-checked)"
+  },
+  {
+    "task": "t101-008",
+    "category": "finance",
+    "arch": "B_local",
+    "sensitivity": "PRIVATE",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "would upload the user's private records",
+      "C_ckks": "would upload the user's private records",
+      "D_ckks_pir": "would upload the user's private records"
+    },
+    "estimates": {
+      "B_local": {
+        "latency_ms": 0.04879152402281761,
+        "cost_usd": 3.6634302620465556e-11,
+        "ndcg": null,
+        "dimension": null,
+        "note": "SQLite on device"
+      }
+    },
+    "explanation": "B local: cheapest of 1 feasible ($3.66e-11/task, ~0 ms)",
+    "stays_local": "task text, embedding, records and results",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t101-009",
+    "category": "scheduling",
+    "arch": "B_local",
+    "sensitivity": "PRIVATE",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "would upload the user's private records",
+      "C_ckks": "would upload the user's private records",
+      "D_ckks_pir": "would upload the user's private records"
+    },
+    "estimates": {
+      "B_local": {
+        "latency_ms": 10.802374978084117,
+        "cost_usd": 8.301213333333299e-09,
+        "ndcg": 0.8716926945124428,
+        "dimension": 768,
+        "note": "latency from email M=10000"
+      }
+    },
+    "explanation": "B local: cheapest of 1 feasible ($8.30e-09/task, ~11 ms)",
+    "stays_local": "task text, embedding, records and results",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t102-000",
+    "category": "memory",
+    "arch": "B_local",
+    "sensitivity": "PRIVATE",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "would upload the user's private records",
+      "C_ckks": "would upload the user's private records",
+      "D_ckks_pir": "would upload the user's private records"
+    },
+    "estimates": {
+      "B_local": {
+        "latency_ms": 10.802374978084117,
+        "cost_usd": 8.301213333333299e-09,
+        "ndcg": 0.8716926945124428,
+        "dimension": 768,
+        "note": "latency from email M=10000"
+      }
+    },
+    "explanation": "B local: cheapest of 1 feasible ($8.30e-09/task, ~11 ms)",
+    "stays_local": "task text, embedding, records and results",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t102-001",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-003",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-004",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-005",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-006",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-009",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-010",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-011",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-012",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-013",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-015",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-016",
+    "category": "research",
+    "arch": null,
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe fetched_ids, query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "C_ckks": "provider would observe fetched_ids",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "held: no architecture satisfies every constraint",
+    "stays_local": "everything",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t102-017",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-019",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-020",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-021",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-024",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-025",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-027",
+    "category": "research",
+    "arch": "C_ckks",
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "C_ckks": {
+        "latency_ms": 87.00091647915542,
+        "cost_usd": 2.5439274431944442e-05,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "C CipherSearch (CKKS): cheapest of 1 feasible ($2.54e-05/task, ~87 ms)",
+    "stays_local": "task text, plaintext embedding, scores and ranking",
+    "sent_remote": "a CKKS-encrypted embedding, then the ids of the fetched records (Merkle-checked)"
+  },
+  {
+    "task": "t102-028",
+    "category": "research",
+    "arch": null,
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [
+      "text contains first-person financial intent"
+    ],
+    "excluded": {
+      "A_conventional": "provider would observe fetched_ids, query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "C_ckks": "provider would observe fetched_ids",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "held: no architecture satisfies every constraint",
+    "stays_local": "everything",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t102-034",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-036",
+    "category": "research",
+    "arch": "C_ckks",
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "C_ckks": {
+        "latency_ms": 87.00091647915542,
+        "cost_usd": 2.5439274431944442e-05,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "C CipherSearch (CKKS): cheapest of 1 feasible ($2.54e-05/task, ~87 ms)",
+    "stays_local": "task text, plaintext embedding, scores and ranking",
+    "sent_remote": "a CKKS-encrypted embedding, then the ids of the fetched records (Merkle-checked)"
+  },
+  {
+    "task": "t102-037",
+    "category": "research",
+    "arch": null,
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe fetched_ids, query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "C_ckks": "provider would observe fetched_ids",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "held: no architecture satisfies every constraint",
+    "stays_local": "everything",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t102-038",
+    "category": "research",
+    "arch": "C_ckks",
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "C_ckks": {
+        "latency_ms": 87.00091647915542,
+        "cost_usd": 2.5439274431944442e-05,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "C CipherSearch (CKKS): cheapest of 1 feasible ($2.54e-05/task, ~87 ms)",
+    "stays_local": "task text, plaintext embedding, scores and ranking",
+    "sent_remote": "a CKKS-encrypted embedding, then the ids of the fetched records (Merkle-checked)"
+  },
+  {
+    "task": "t102-039",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-042",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  },
+  {
+    "task": "t102-043",
+    "category": "research",
+    "arch": "C_ckks",
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "C_ckks": {
+        "latency_ms": 87.00091647915542,
+        "cost_usd": 2.5439274431944442e-05,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "C CipherSearch (CKKS): cheapest of 1 feasible ($2.54e-05/task, ~87 ms)",
+    "stays_local": "task text, plaintext embedding, scores and ranking",
+    "sent_remote": "a CKKS-encrypted embedding, then the ids of the fetched records (Merkle-checked)"
+  },
+  {
+    "task": "t102-045",
+    "category": "research",
+    "arch": null,
+    "sensitivity": "CONFIDENTIAL",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "A_conventional": "provider would observe fetched_ids, query_embedding, query_text, retrieved_text, scores",
+      "B_local": "no local copy of the corpus",
+      "C_ckks": "provider would observe fetched_ids",
+      "D_ckks_pir": "estimated latency 5454 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "D_ckks_pir": {
+        "latency_ms": 5454.394583503017,
+        "cost_usd": 0.00012289982685611119,
+        "ndcg": 0.5588236506527979,
+        "dimension": 256,
+        "note": ""
+      }
+    },
+    "explanation": "held: no architecture satisfies every constraint",
+    "stays_local": "everything",
+    "sent_remote": "nothing"
+  },
+  {
+    "task": "t102-046",
+    "category": "research",
+    "arch": "A_conventional",
+    "sensitivity": "PUBLIC",
+    "sensitivity_reasons": [],
+    "excluded": {
+      "B_local": "no local copy of the corpus",
+      "D_ckks_pir": "estimated latency 5428 ms exceeds the 5000 ms budget"
+    },
+    "estimates": {
+      "A_conventional": {
+        "latency_ms": 10.284978983690962,
+        "cost_usd": 1.2504518977777764e-06,
+        "ndcg": 0.5883005245716577,
+        "dimension": 768,
+        "note": ""
+      },
+      "C_ckks": {
+        "latency_ms": 60.16364547915542,
+        "cost_usd": 2.5169038022569443e-05,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      },
+      "D_ckks_pir": {
+        "latency_ms": 5427.557312503017,
+        "cost_usd": 0.0001226295904467362,
+        "ndcg": 0.5250525745135735,
+        "dimension": 128,
+        "note": ""
+      }
+    },
+    "explanation": "A conventional remote: cheapest of 2 feasible ($1.25e-06/task, ~10 ms); also feasible: C CipherSearch (CKKS)",
+    "stays_local": "nothing about this query",
+    "sent_remote": "task text; it computes the embedding, scores and results"
+  }
+]

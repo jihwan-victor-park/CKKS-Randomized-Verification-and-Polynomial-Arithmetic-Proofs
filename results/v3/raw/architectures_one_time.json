@@ -1,0 +1,166 @@
+[
+  {
+    "corpus": "email",
+    "size": 100,
+    "trusted_commit_ms": 0.6476670387201011,
+    "trusted_challenge_s": 0.0015069589717313647,
+    "challenges": 160,
+    "challenge_state_bytes": 332800,
+    "ckks_session_ms": 113.79916704026982,
+    "ckks_keygen_ms": 19.264959,
+    "ckks_eval_key_bytes": 1394983,
+    "pir_session_ms": 30.10670904768631,
+    "pir_galois_key_bytes": 2168383,
+    "pir_layout": {
+      "num_records": 100,
+      "slots_per_record": 307,
+      "records_per_column": 13,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 84881,
+        "record_bytes": 921,
+        "records_per_column": 13,
+        "columns": 8,
+        "stored_plaintext_bytes": 2097152,
+        "precompute_s": 0.004558500018902123,
+        "total_setup_s": 0.016966417024377733
+      }
+    },
+    "bulk_download_bytes": 329977,
+    "bulk_download_ms": 0.5869169835932553,
+    "bulk_verify_ms": 0.5196250276640058,
+    "local_prepare_ms": {
+      "256": 0.3701669629663229,
+      "768": 0.25275000371038914
+    },
+    "local_index_bytes_768": 614400,
+    "embeddings_float32_bytes": 307200,
+    "provider_rss_mb": 137.0
+  },
+  {
+    "corpus": "email",
+    "size": 1000,
+    "trusted_commit_ms": 4.170250031165779,
+    "trusted_challenge_s": 0.005998916982207447,
+    "challenges": 336,
+    "challenge_state_bytes": 698880,
+    "ckks_session_ms": 99.0777499973774,
+    "ckks_keygen_ms": 14.460083,
+    "ckks_eval_key_bytes": 1394408,
+    "pir_session_ms": 27.327624964527786,
+    "pir_galois_key_bytes": 2167898,
+    "pir_layout": {
+      "num_records": 1000,
+      "slots_per_record": 364,
+      "records_per_column": 11,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 954298,
+        "record_bytes": 1090,
+        "records_per_column": 11,
+        "columns": 91,
+        "stored_plaintext_bytes": 33554432,
+        "precompute_s": 0.04424629098502919,
+        "total_setup_s": 0.05633458303054795
+      }
+    },
+    "bulk_download_bytes": 3300029,
+    "bulk_download_ms": 2.0691250101663172,
+    "bulk_verify_ms": 5.0667080213315785,
+    "local_prepare_ms": {
+      "256": 0.5690419930033386,
+      "768": 1.3313330127857625
+    },
+    "local_index_bytes_768": 6144000,
+    "embeddings_float32_bytes": 3072000,
+    "provider_rss_mb": 191.3125
+  },
+  {
+    "corpus": "email",
+    "size": 10000,
+    "trusted_commit_ms": 41.36816697428003,
+    "trusted_challenge_s": 0.04005970899015665,
+    "challenges": 336,
+    "challenge_state_bytes": 698880,
+    "ckks_session_ms": 257.5464160181582,
+    "ckks_keygen_ms": 14.223166,
+    "ckks_eval_key_bytes": 1394741,
+    "pir_session_ms": 43.4880829998292,
+    "pir_galois_key_bytes": 2168284,
+    "pir_layout": {
+      "num_records": 10000,
+      "slots_per_record": 415,
+      "records_per_column": 9,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 10753582,
+        "record_bytes": 1245,
+        "records_per_column": 9,
+        "columns": 1112,
+        "stored_plaintext_bytes": 536870912,
+        "precompute_s": 0.6847830829792656,
+        "total_setup_s": 0.7676574590150267
+      }
+    },
+    "bulk_download_bytes": 32986228,
+    "bulk_download_ms": 27.496166003402323,
+    "bulk_verify_ms": 44.698458979837596,
+    "local_prepare_ms": {
+      "256": 6.765541969798505,
+      "768": 21.624417044222355
+    },
+    "local_index_bytes_768": 61440000,
+    "embeddings_float32_bytes": 30720000,
+    "provider_rss_mb": 1053.28125
+  },
+  {
+    "corpus": "fiqa",
+    "size": 5000,
+    "trusted_commit_ms": 43.05395804112777,
+    "trusted_challenge_s": 0.03697058401303366,
+    "challenges": 336,
+    "challenge_state_bytes": 698880,
+    "ckks_session_ms": 186.96308397920802,
+    "ckks_keygen_ms": 19.131708,
+    "ckks_eval_key_bytes": 1394511,
+    "pir_session_ms": 41.58995801117271,
+    "pir_galois_key_bytes": 2168199,
+    "pir_layout": {
+      "num_records": 5000,
+      "slots_per_record": 4096,
+      "records_per_column": 1,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 8377913,
+        "record_bytes": 12288,
+        "records_per_column": 1,
+        "columns": 5000,
+        "stored_plaintext_bytes": 1909456896,
+        "precompute_s": 2.643006999976933,
+        "total_setup_s": 2.8633588750381023
+      }
+    },
+    "bulk_download_bytes": 19670133,
+    "bulk_download_ms": 20.402291032951325,
+    "bulk_verify_ms": 35.28587496839464,
+    "local_prepare_ms": {
+      "256": 5.661999981384724,
+      "768": 16.677500039804727
+    },
+    "local_index_bytes_768": 30720000,
+    "embeddings_float32_bytes": 15360000,
+    "provider_rss_mb": 607.703125
+  }
+]

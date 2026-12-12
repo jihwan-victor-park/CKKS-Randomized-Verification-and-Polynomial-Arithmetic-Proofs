@@ -1,0 +1,6 @@
+[pir] large (FiQA, 12,288 B) M=100: server 43 ms, up 216 KB, down 103 KB, exact=True, budget 10 bits
+[pir] large (FiQA, 12,288 B) M=1000: server 173 ms, up 216 KB, down 103 KB, exact=True, budget 10 bits
+[pir] large (FiQA, 12,288 B) M=4096: server 529 ms, up 216 KB, down 103 KB, exact=True, budget 10 bits
+[pir] small (email, packed) M=100: server 8 ms, up 216 KB, down 103 KB, exact=True, budget 10 bits
+[pir] small (email, packed) M=1000: server 43 ms, up 216 KB, down 103 KB, exact=True, budget 10 bits
+[pir] small (email, packed) M=10000: server 305 ms, up 216 KB, down 103 KB, exact=True, budget 10 bits

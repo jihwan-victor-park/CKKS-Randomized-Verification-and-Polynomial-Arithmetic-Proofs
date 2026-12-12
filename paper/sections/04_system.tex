@@ -1,0 +1,78 @@
+\section{Threat Model and System Architecture}\label{sec:system}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig01_architecture.pdf}
+\caption{(a) Conventional cloud retrieval: the provider sees the task. (b) The hybrid studied
+here. A local, rule-based router keeps private data and search on the device (B), and sends only
+remote-corpus tasks out: as ciphertexts (C), with PIR fetches (D), or in plaintext when the task
+is public (A). A cloud language model, if used, still sees what it is sent.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Participants}
+
+We distinguish six participants (\cref{fig:architecture}):
+\begin{description}
+  \item[Trusted local client] the user's device. It holds the user's private records, the
+  embedding model, all secret keys, the pinned manifest digest and the audit challenges.
+  \item[Remote retrieval provider] hosts a document corpus and answers search and fetch
+  requests. Confidentiality claims treat it as \emph{honest-but-curious}; the integrity
+  experiments treat it as \emph{malicious}.
+  \item[Data provider] publishes the corpus and, in our model, the trusted manifest. It is
+  trusted for the content of the snapshot, not for answering queries.
+  \item[Remote language-model provider] generates answers if the user chooses a cloud model.
+  \item[Tool or connector provider] e.g.\ an MCP server that exposes mail or a calendar.
+  \item[Network observer] sees packet sizes, timing and endpoints, not contents (TLS assumed).
+\end{description}
+
+\subsection{What each architecture exposes}
+
+\cref{tab:exposure} and \cref{fig:exposure} list, for every architecture, what each remote party
+can observe. Three rules follow from the construction and were checked against the emulated
+provider's logs (\cref{sec:results:exposure}):
+\begin{enumerate}
+  \item Under A the retrieval provider sees the task text and everything derived from it.
+  \item Under C it sees only ciphertexts during search, but the subsequent record fetch reveals
+  which records the client chose. Under D those indices are hidden as well; the provider still
+  sees that $k$ fetches occurred, when, and from whom.
+  \item No retrieval architecture protects what is sent to a language model afterwards. If a cloud
+  model receives the user's instruction or the retrieved context, it sees them. Encrypted retrieval
+  cannot hide them retroactively.
+\end{enumerate}
+CipherSearch also does not hide the document embeddings from the retrieval provider: they are
+plaintext on the server by design. That is acceptable for a public or licensed corpus, and
+unacceptable for the user's own mail, which is why personal records stay local
+(\cref{sec:router}) and why \cref{sec:results:encdb} measures the cost of encrypting them.
+
+\input{tables/exposure.tex}
+
+\subsection{Security goals and non-goals}
+
+\paragraph{Confidentiality (honest-but-curious provider).} Under C and D the provider learns
+nothing about the query embedding beyond its dimension (RLWE); under D it also learns nothing
+about which records are fetched (RLWE, fixed record size). We do not claim protection against a
+provider that deviates from the protocol to learn the query. CKKS is not secure against
+adversaries who see decryptions \citep{li2021approx}, and the client's accept/reject behaviour
+is such a signal. The client therefore never sends decrypted values or audit residuals to the
+server, and it discards its key and opens a new session after any rejection. This bounds, but
+does not eliminate, what a malicious provider can learn from reactions.
+
+\paragraph{Integrity (malicious provider).} Records shown to the user belong to the pinned
+snapshot (Merkle, collision resistance of SHA-256). Score vectors with large enough errors are
+rejected with a conditional probability bound (\cref{sec:integrity}). Nothing guarantees that the
+top-$k$ list is correct when errors are below the audit's tolerance, and nothing is publicly
+verifiable.
+
+\paragraph{Out of scope.} Prompt injection, poisoned corpora, compromised clients, traffic
+analysis beyond message sizes, multi-user encrypted databases, and the language-model step itself.
+
+\subsection{System overview}
+
+The client runs four components (\cref{fig:architecture}): the local embedding model (the same
+ONNX model on the device and, for A, on the provider), a local index and SQLite database for
+personal data, the CipherSearch client (CKKS search, audit, Merkle verification and PIR), and the
+router. The provider is a separate process that exposes plaintext search (A), CKKS search (C, D),
+fetch by index with Merkle proofs (C), PIR (D) and bulk download of the public corpus. It logs
+every plaintext item it can read from each request; the exposure audit searches those logs. The
+provider is a local emulator. It is not a model of any company's deployment, and loopback
+latency excludes the network, which we model separately from measured byte counts.

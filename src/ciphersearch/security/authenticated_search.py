@@ -132,7 +132,10 @@ class AuthenticatedSearchClient:
         request_id = secrets.token_hex(8)
         meta, blobs, sent = self.client.request(query, method, request_id)
         t.update(encrypt_ms=sent["encrypt_ms"], round_trip_ms=sent["round_trip_ms"],
-                 server_eval_ms=float(meta.get("eval_ms", float("nan"))))
+                 server_eval_ms=float(meta.get("eval_ms", float("nan"))),
+                 query_bytes=sent["query_bytes"], result_bytes=sum(map(len, blobs)))
+        if "server_cpu_ms" in meta:  # reported by the v3 provider; v2 servers omit it
+            t["server_cpu_ms"] = float(meta["server_cpu_ms"])
 
         t0 = clock()
         problem = self._structure_problem(meta, blobs, method, request_id)

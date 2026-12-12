@@ -1,0 +1,53 @@
+\section{Reproducibility}\label{app:repro}
+
+\paragraph{Environment.} Apple M6 (12 cores, 16\,GB), macOS 27.2.1, Python 3.11.17, NumPy 2.4.6,
+TenSEAL 0.3.18 (SEAL through \texttt{tenseal.sealapi}), ONNX Runtime with
+\texttt{nomic-embed-text-v1.5} at revision \texttt{e9b6763}, Go 1.27.4 and gnark v0.16.5 for the
+SNARK experiment. CKKS: $N=8192$, coefficient modulus $[60,40,40,60]$ bits, scale $2^{40}$,
+128-bit security. BFV: $N=8192$, SEAL's default 128-bit coefficient modulus, batching plaintext
+modulus above $2^{24}$. Every result file has an \texttt{.env.json} next to it recording the
+machine state at the time (power source, load average, free memory).
+
+\paragraph{Data.} \texttt{scripts/make\_workloads.py} regenerates the synthetic corpora from seeds
+4410--4413 and writes SHA-256 hashes to \texttt{data/workloads/manifest.json}. The FiQA subset is
+the one used in the first stage. Generated data is not committed.
+
+\paragraph{Commands.} From the repository root, with the virtual environment:
+{\footnotesize\begin{verbatim}
+python scripts/make_workloads.py
+cd benchmarks
+python v3_architectures.py     # all corpora
+python v3_architectures.py --only fiqa --archs ABC \
+       --suffix _fiqa_rerun_abc
+python v3_architectures.py --only fiqa --archs D \
+       --suffix _fiqa_rerun_d
+python v3_combine.py
+python v3_quality.py
+python ../experiments/encrypted_database/ct_ct_search.py
+python v3_pir_scaling.py
+python v3_daily.py
+python v3_figures.py
+cd .. && python paper/make_numbers.py
+pytest            # 326 tests
+\end{verbatim}}
+Superseded runs and the reason each was superseded are listed in
+\texttt{results/v3/raw/other\_runs/README.md}.
+
+\paragraph{What is measured and what is modelled.} Measured on this machine: latency on loopback,
+CPU time, bytes, quality, agreement, audit and Merkle outcomes, PIR correctness and noise budget,
+and the provider's observation logs. Modelled: wide-area latency (assumed RTT and bandwidth), every
+dollar figure (cited prices, assumed client power, M6 core charged as one vCPU), daily totals for
+single-architecture policies and for 500-task days, and every value marked as extrapolated.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\columnwidth]{figures/fig03_methods.pdf}
+\caption{Provider evaluation time of the three CKKS methods (first-stage data, FiQA, $d=256$).}
+\label{fig:methods}
+\end{figure}
+
+\begin{figure*}[h]\centering
+\includegraphics[width=\textwidth]{figures/fig02_exposure.pdf}
+\caption{\Cref{tab:exposure} as a matrix. Retrieval-provider rows follow the construction and were
+checked against the emulator's logs.}
+\label{fig:exposure}
+\end{figure*}

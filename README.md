@@ -110,6 +110,26 @@ python scripts/run_demo.py --synthetic --verify                 # no dataset nee
 
 ![Detection against corruption size](results/verification/figures/figD_detection.png)
 
+## Version 3: affordable, privacy-preserving agent infrastructure
+
+Branch `affordable-agent-infra`. The question: can retrieval for everyday AI-agent tasks rely less on a trusted provider while staying affordable? Version 3 adds:
+
+- a synthetic, labelled benchmark of email, scheduling, finance, investment-research and memory tasks (`src/ciphersearch/workloads/`);
+- an exact BFV PIR prototype that fetches padded, Merkle-authenticated records (`src/ciphersearch/pir/`);
+- a deterministic local router that treats privacy as a constraint and minimizes modelled cost (`src/ciphersearch/agent/`);
+- an emulated provider that logs what it can observe, and benchmarks comparing four architectures on identical queries (`benchmarks/v3_*.py`).
+
+Headline results on FiQA (M = 5,000, d = 256, loopback, medians):
+
+| | Latency | Provider learns |
+|---|---|---|
+| A, conventional | 9.67 ms | the task |
+| B, local | 9.18 ms | nothing |
+| C, CipherSearch | 87.0 ms | which records are fetched |
+| D, + PIR | 5,454 ms | that fetches happened |
+
+The router executed 360 tasks (plus a 100-task day with a longer budget for hidden-access tasks). The provider's logs contained none of the sensitive task texts. Most of the privacy came from keeping personal data local. Encrypted retrieval matters for sensitive queries against remote data that cannot be copied. Costs are modelled, not measured. Paper draft: `paper/main.pdf`. Reproduce: `paper/appendix/B_reproducibility.tex`.
+
 ## Reproduce the experiments
 
 ```bash

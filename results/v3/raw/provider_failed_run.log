@@ -1,0 +1,117 @@
+[server] PIR database: 100 records, 921 B each, 13/column, 2 MB of plaintexts, precomputed in 0.0 s
+[server] provider ready: 100 documents, Merkle root a6bd3577df49c320...
+[server] session opened: N=8192, rotation keys 1,394,023 bytes
+[server] encoded 100 public documents for diagonal d=256 (offline step)
+[server] encrypted query 162,369 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.6 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,968 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 65.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [56, 91, 71, 25, 19]
+[server] encrypted query 162,953 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 72.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [15, 61, 8, 10, 11]
+[server] encrypted query 162,807 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 51.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 164,616 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,498 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 43.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [75, 71, 30, 25, 56]
+[server] encrypted query 164,329 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 42.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [57, 49, 32, 27, 56]
+[server] encrypted query 161,463 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 44.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 160,270 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,752 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.9 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [66, 96, 26, 23, 62]
+[server] encrypted query 160,898 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,368 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.7 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [18, 19, 11, 10, 15]
+[server] encrypted query 164,346 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 40.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [23, 26, 62, 81, 66]
+[server] encrypted query 160,802 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.9 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,492 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 41.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,586 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [45, 93, 3, 57, 32]
+[server] encrypted query 162,662 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.7 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [10, 11, 68, 15, 61]
+[server] encrypted query 161,887 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 36.9 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,411 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 42.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [63, 83, 4, 34, 66]
+[server] encrypted query 161,542 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 41.7 ms | returned 1 ciphertexts, 131,200 bytes
+[server] PIR database: 1000 records, 1090 B each, 11/column, 34 MB of plaintexts, precomputed in 0.0 s
+[server] provider ready: 1000 documents, Merkle root 4e3ee6cd5834ceca...
+[server] session opened: N=8192, rotation keys 1,394,626 bytes
+[server] encoded 1000 public documents for diagonal d=256 (offline step)
+[server] encrypted query 162,946 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 40.7 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [680, 900, 896, 903, 749]
+[server] encrypted query 161,454 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,919 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 66.8 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 164,174 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [475, 121, 55, 945, 505]
+[server] encrypted query 163,118 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,263 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [85, 220, 135, 215, 153]
+[server] encrypted query 163,630 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.6 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,452 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.8 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [39, 764, 980, 691, 156]
+[server] encrypted query 161,722 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.9 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [401, 415, 712, 774, 429]
+[server] encrypted query 164,327 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.6 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,270 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [386, 393, 364, 752, 79]
+[server] encrypted query 161,933 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,417 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.7 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [564, 509, 352, 834, 310]
+[server] encrypted query 161,148 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,431 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 78.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [732, 536, 337, 51, 672]
+[server] encrypted query 163,720 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 109.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,960 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 44.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 164,140 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 40.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [259, 540, 462, 142, 190]
+[server] encrypted query 164,800 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,268 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [736, 300, 288, 375, 168]
+[server] encrypted query 161,169 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 43.8 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,970 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [976, 574, 998, 542, 537]
+[server] encrypted query 163,140 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.8 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,810 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 47.3 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [470, 10, 214, 223, 643]
+[server] encrypted query 160,155 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 47.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,070 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.3 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [690, 389, 316, 615, 351]
+[server] encrypted query 161,355 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [810, 391, 88, 891, 993]
+[server] encrypted query 161,169 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 41.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,137 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,215 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 42.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [572, 53, 426, 787, 918]
+[server] encrypted query 162,388 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 49.7 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,983 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [736, 168, 650, 254, 407]
+[server] encrypted query 160,802 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.3 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,977 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 41.9 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [201, 178, 958, 506, 725]
+[server] encrypted query 162,011 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 40.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [157, 191, 184, 670, 10]
+[server] encrypted query 160,921 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.3 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,966 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,344 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 39.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [73, 763, 607, 308, 894]
+[server] encrypted query 164,909 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 38.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [640, 232, 222, 156, 99]
+[server] encrypted query 164,140 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.9 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 161,886 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [237, 284, 546, 629, 966]
+[server] encrypted query 161,989 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.8 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 164,203 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [238, 797, 392, 268, 508]
+[server] encrypted query 161,139 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.6 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 163,299 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 44.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [474, 650, 407, 927, 38]
+[server] encrypted query 163,437 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.1 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,171 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 164,212 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.0 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [781, 332, 863, 971, 512]
+[server] encrypted query 163,177 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,252 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.5 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [39, 764, 980, 691, 156]
+[server] encrypted query 163,322 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.4 ms | returned 1 ciphertexts, 131,200 bytes
+[server] encrypted query 162,718 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.2 ms | returned 1 ciphertexts, 131,200 bytes
+[server] records requested for 5 documents: [810, 391, 88, 705, 485]
+[server] encrypted query 162,433 bytes | diagonal d=256 | 1 batches | ops {'rotate': 30, 'multiply_plain': 256, 'add': 255, 'rescale': 16, 'mod_switch': 1} | 37.5 ms | returned 1 ciphertexts, 131,200 bytes

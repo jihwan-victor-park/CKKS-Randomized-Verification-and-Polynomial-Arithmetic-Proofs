@@ -1,0 +1,6 @@
+[daily] executed n=10 s=0.5: leaked=0
+[daily] executed n=50 s=0.5: leaked=0
+[daily] executed n=100 s=0.2: leaked=0
+[daily] executed n=100 s=0.5: leaked=1
+[daily] executed n=100 s=0.8: leaked=0
+[daily] done

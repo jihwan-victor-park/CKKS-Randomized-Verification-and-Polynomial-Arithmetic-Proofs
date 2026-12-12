@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small
+\caption{\emph{Modelled} daily totals for 100 tasks at $s=0.5$, from per-query measurements and \cref{eq:cost}. \emph{Viol.}: tasks whose policy forbids what the provider would observe. \emph{Held}: no architecture met every constraint. \emph{Unsup.}: the architecture cannot run the task. $^\ast$Personal semantic tasks priced with the measured ct$\times$ct search of \cref{sec:results:encdb}; structured tasks unsupported.}\label{tab:policies}
+\setlength{\tabcolsep}{3pt}\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+Policy & Viol. & Held & Unsup. & Prov.\ CPU (s) & Bytes (MB) & USD/month \\
+\midrule
+Hybrid (no replica) & 0 & 10 & 0 & 1.42 & 7.15 & \$0.0132 \\
+Hybrid, 10\,s for hidden access & 0 & 0 & 0 & 53.7 & 38.2 & \$0.0500 \\
+Hybrid (local replica) & 0 & 0 & 0 & 0 & 0 & \$\ensuremath{2.0\times 10^{-5}} \\
+All conventional (A) & 54 & 0 & 12 & 0.953 & 1.08 & \$0.00316 \\
+All local (B) & 0 & 0 & 0 & 0 & 0 & \$\ensuremath{2.0\times 10^{-5}} \\
+All encrypted (D)$^\ast$ & 0 & 0 & 12 & 373 & 230 & \$0.280 \\
+\bottomrule
+\end{tabular}}
+\end{table}

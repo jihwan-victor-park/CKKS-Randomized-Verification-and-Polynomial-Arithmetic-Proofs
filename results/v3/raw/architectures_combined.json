@@ -1,0 +1,20 @@
+{
+  "rule": "rerun replaces original only if IQR/median is lower for every rerun architecture",
+  "fiqa_original_iqr_over_median": {
+    "A_conventional@256": 1.1647545720546764,
+    "A_conventional@768": 2.831288112155325,
+    "B_local@256": 1.9953027366761935,
+    "B_local@768": 2.185755785576281,
+    "C_ckks@256": 0.874351164269157,
+    "D_ckks_pir@256": 0.342945801231682
+  },
+  "fiqa_rerun_iqr_over_median": {
+    "A_conventional@256": 0.23263132492941407,
+    "A_conventional@768": 0.39191358732772996,
+    "B_local@256": 0.4184418361833233,
+    "B_local@768": 0.42553854993455814,
+    "C_ckks@256": 0.1530958526619425,
+    "D_ckks_pir@256": 0.2270597209773897
+  },
+  "used": "rerun"
+}

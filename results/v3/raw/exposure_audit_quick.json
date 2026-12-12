@@ -1,0 +1,88 @@
+[
+  {
+    "corpus": "email",
+    "size": 100,
+    "queries": 5,
+    "endpoints": {
+      "/session": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/pir_session": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/bulk": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/search": {
+        "requests": 10,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/pir": {
+        "requests": 25,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/plain_search": {
+        "requests": 10,
+        "saw_query_text": 10,
+        "saw_indices": 10
+      },
+      "/records": {
+        "requests": 5,
+        "saw_query_text": 0,
+        "saw_indices": 5
+      }
+    },
+    "rekeys": 0
+  },
+  {
+    "corpus": "email",
+    "size": 1000,
+    "queries": 5,
+    "endpoints": {
+      "/session": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/pir_session": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/bulk": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/search": {
+        "requests": 10,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/pir": {
+        "requests": 25,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/plain_search": {
+        "requests": 10,
+        "saw_query_text": 10,
+        "saw_indices": 10
+      },
+      "/records": {
+        "requests": 5,
+        "saw_query_text": 0,
+        "saw_indices": 5
+      }
+    },
+    "rekeys": 0
+  }
+]

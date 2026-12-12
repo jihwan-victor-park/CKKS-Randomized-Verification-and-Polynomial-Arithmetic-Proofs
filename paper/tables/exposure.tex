@@ -1,0 +1,15 @@
+\begin{table*}[t]\centering\small
+\caption{What each remote party can observe per query. \emph{yes}: observed; \emph{part.}: partially or conditionally (B: the provider sees only a one-time bulk download of a public corpus; C: retrieved context is identifiable from the fetched ids); \emph{no}: not observed. Rows for the retrieval provider follow the construction and were checked against the emulator's logs. The LLM row assumes the user sends it the instruction and retrieved context.}\label{tab:exposure}
+\setlength{\tabcolsep}{3pt}\begin{tabular}{lccccccccc}
+\toprule
+Party & Instruction & Query emb. & Doc. text & Doc. emb. & Fetched ids & Scores & Retrieved ctx. & Identity & Timing \\
+\midrule
+A: Retrieval provider & yes & yes & yes & yes & yes & yes & yes & yes & yes \\
+B: Retrieval provider & no & no & part. & part. & no & no & no & part. & part. \\
+C: Retrieval provider & no & no & yes & yes & yes & no & part. & yes & yes \\
+D: Retrieval provider & no & no & yes & yes & no & no & no & yes & yes \\
+Cloud LLM (if used) & yes & no & part. & no & no & no & yes & yes & yes \\
+Network observer & no & no & no & no & no & no & no & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,81 @@
+\section{Introduction}\label{sec:intro}
+
+% ---- Personal motivation: first person, based only on what the author described. ----
+% EDITABLE DRAFT: Victor should rewrite this subsection in his own words.
+\subsection{Why I became interested in this problem}
+
+I came to this project from a few different directions. In venture capital, I saw that
+financial research can be sensitive even when every document being read is public. A list of
+companies someone is researching, or the questions they ask about a sector, can reveal an
+investment interest or a strategy. When I worked as a machine learning engineer, I built MCP
+tools and became interested in the infrastructure side of AI: how inference is served, what
+it costs, and where the latency comes from. At Yale SOM, my research has involved large-scale
+company data and AI-based information processing.
+
+In my everyday life I now use AI tools to organize email, academic work, recruiting,
+scheduling and financial research. These tools become more useful the more they know, and
+that is exactly the tension I wanted to study. A helpful agent needs access to my inbox, my
+calendar and my notes. The question I kept returning to was:
+
+\begin{quote}
+\emph{How can users benefit from powerful AI infrastructure without unnecessarily exposing
+their private information or paying prohibitive computational costs?}
+\end{quote}
+
+This is not a claim that AI providers are careless. The providers I looked at document
+substantial safeguards: encryption at rest and in transit, limits on staff access,
+retention controls, and default policies against training on business data
+\citep{openai2026enterprise,anthropic2026training}. Some are building confidential-computing
+options \citep{openai2026private,apple2024pcc}. The distinction I care about is a different
+one. Relying on a provider's technical and organizational safeguards is one design choice;
+building systems in which the provider needs to see less in the first place is another. This
+project studies the second option, and tries to measure what it costs.
+
+\subsection{What this paper does}
+
+The paper is the third stage of a course project. The first stage, CipherSearch, implemented
+query-private semantic search with the CKKS homomorphic encryption scheme
+\citep{cheon2017ckks}: the client encrypts its query embedding, an untrusted server computes
+similarity scores against plaintext document embeddings, and only the client can decrypt them.
+The second stage added integrity checks: Merkle commitments to the document records and a
+private randomized audit of the returned scores. This paper asks whether these pieces can be
+assembled into something useful for an AI agent's everyday tasks, and at what cost.
+
+Our central question is:
+
+\begin{quote}
+\emph{Can AI retrieval infrastructure reduce users' reliance on trusted providers while
+remaining affordable and useful for everyday workflows?}
+\end{quote}
+
+We study it along four dimensions: privacy, computational cost, retrieval quality and
+computational integrity. Our working hypothesis was that applying expensive cryptography
+\emph{selectively}, only to tasks whose privacy requirement demands it, gives a better balance
+than one architecture for every task. We treated this as a hypothesis to test, and we state
+in \cref{sec:discussion} where the evidence supports it and where it does not.
+
+\paragraph{Contributions.} None of the cryptographic building blocks here is new; our
+contribution is an integration and a measurement study.
+\begin{enumerate}
+  \item A labelled, reproducible benchmark of everyday agent tasks (email, scheduling, personal
+  finance, investment research and long-term memory) that separates semantic retrieval from
+  structured queries (\cref{sec:method}).
+  \item A comparison of four retrieval architectures (conventional remote, local, CKKS
+  encrypted search, and CKKS plus single-server PIR) on the same queries, with measured
+  latency, CPU time, communication and quality, and an automated audit of what the emulated
+  provider actually observed (\cref{sec:results}).
+  \item An exact BFV-based PIR prototype that returns padded, Merkle-authenticated records,
+  reusing the Halevi--Shoup diagonal method from our encrypted search (\cref{sec:pir}).
+  \item A deterministic, local router that treats privacy as a hard constraint and minimizes
+  modelled cost only among architectures that satisfy it, executed on daily task mixes with an
+  end-of-day leak audit (\cref{sec:router}).
+  \item A transparent cost model built from measurements, with break-even analysis against the
+  simplest private alternative: downloading a public corpus once (\cref{sec:cost,sec:results:cost}).
+\end{enumerate}
+
+The paper keeps three boundaries explicit throughout. Encrypted retrieval protects the query
+from the \emph{retrieval} provider; it cannot hide anything that is later sent to a cloud
+language model. Our confidentiality claims assume an honest-but-curious provider; our integrity
+claims are the narrower, conditional guarantees of \cref{sec:integrity}. And the optional
+Groth16 experiment (\cref{sec:snark}) proves a toy polynomial-ring relation, not the encrypted
+search that the system runs.

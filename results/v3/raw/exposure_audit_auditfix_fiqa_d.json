@@ -1,0 +1,35 @@
+[
+  {
+    "corpus": "fiqa",
+    "size": 5000,
+    "queries": 32,
+    "endpoints": {
+      "/session": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/pir_session": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/bulk": {
+        "requests": 1,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/search": {
+        "requests": 32,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      },
+      "/pir": {
+        "requests": 160,
+        "saw_query_text": 0,
+        "saw_indices": 0
+      }
+    },
+    "rekeys": 0
+  }
+]

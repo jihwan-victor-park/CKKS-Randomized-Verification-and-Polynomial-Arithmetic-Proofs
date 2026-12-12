@@ -1,0 +1,235 @@
+\section{Results}\label{sec:results}
+
+All numbers in this section are produced by \texttt{paper/make\_numbers.py} from the raw output
+files. Measured and modelled quantities are labelled as such.
+
+\subsection{Retrieval quality and embedding dimension}
+
+Encrypted search does not change rankings. Across \VArchQueriesTotal{} measured queries, the
+top-10 lists of C and D agreed with exact plaintext search on the same embeddings in every case
+(minimum agreement \VAgreeMin). Quality is therefore a property of the embedding and its dimension,
+which \cref{fig:dimension}(a) measures with every labelled query. On synthetic email at
+$M=10{,}000$, nDCG@10 is \VNdcgBigEmailFull{} at $d=768$, \VNdcgBigEmailTwoFiftySix{} at $d=256$
+(95\% CI \VNdcgCIBigEmail) and \VNdcgBigEmailSixtyFour{} at $d=64$. On FiQA it is
+\VNdcgFiqaFull, \VNdcgFiqaTwoFiftySix{} and \VNdcgFiqaSixtyFour. Going from 768 to 256
+dimensions costs \VNdcgLossBigEmail{} of nDCG on the large email corpus and \VNdcgLossFiqa{} on
+FiQA. On the memory corpus the difference is smaller than the confidence interval. The diagonal
+method's provider time falls roughly in proportion to $d$ (\cref{fig:dimension}(b), first-stage
+data). We use $d=256$ for C and D throughout.
+
+Synthetic email is harder at scale (\VNdcgMidEmailTwoFiftySix{} at $M=1{,}000$ against
+\VNdcgBigEmailTwoFiftySix{} at $M=10{,}000$), because the hard-negative fillers multiply with the
+corpus. The absolute values say little about real mail. They are useful only for comparing
+configurations on identical inputs.
+
+\paragraph{Structured tasks need no retrieval model.} Upcoming events, overlapping meetings,
+recurring payments, transportation spending and trip expenses are SQL queries over the device's
+own tables. \VStructExact{} of \VStructTotal{} rules matched the generator's ground truth exactly,
+each in under \VStructMaxMs\,ms. The three that did not were deliberately simplified variants of
+the reimbursement rule that ignore the expense's city. They catch every reimbursable expense but
+also the personal purchase made on each trip (precision \VLoosePrecMin--\VLoosePrecMax). A
+semantic retriever is the wrong tool for these tasks: their answers are sets defined by exact
+predicates, not ranked lists. Since we have no encrypted SQL engine, the router keeps them local.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig04_dimension.pdf}
+\caption{(a) nDCG@10 by Matryoshka dimension, all labelled queries, with 95\% bootstrap
+intervals. Encrypted search returns the same ranking, so the curve applies to C and D.
+(b) Provider evaluation time on FiQA at $M=5{,}000$ (first-stage measurements).}
+\label{fig:dimension}
+\end{figure*}
+
+\subsection{Four architectures on the same queries}\label{sec:results:arch}
+
+\Cref{tab:architectures} and \cref{fig:architectures} report the per-query measurements. Every C
+and D response passed the audit and every fetched record verified against the pinned root
+(\VAllAccepted{} accepted, \VRecordsVerified{} verified).
+
+\input{tables/architectures.tex}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig05_architectures.pdf}
+\caption{Measured latency and communication per query at $d=256$ (loopback; median and IQR;
+log scale). B sends nothing.}
+\label{fig:architectures}
+\end{figure*}
+
+\paragraph{Local and conventional retrieval cost about the same.} On FiQA, A took
+\VLatFiqaA\,ms and B \VLatFiqaB\,ms. Both are dominated by embedding the query, which A does on the
+provider and B on the device. Exact search over 5,000 or 10,000 vectors is cheap.
+
+\paragraph{CKKS search costs about an order of magnitude more.} C took \VLatFiqaC\,ms on FiQA
+(\VRatioCAFiqa$\times$ A), of which \VCEvalMsFiqa\,ms was homomorphic evaluation. It moved
+\VUpKBFiqaC\,KB up and \VDownKBFiqaC\,KB down, against \VDownKBFiqaA\,KB for A. The one-time
+evaluation keys are \VEvalKeyMB\,MB. At $M=10{,}000$ emails, C took \VLatBigEmailC\,ms. For
+comparison, the packed and naive methods of the first stage took \VVonePackedMs\,ms and
+\VVoneNaiveMs\,ms of server time at 10,000 documents, against \VVoneDiagMs\,ms for the diagonal
+method (\cref{fig:methods} in the appendix).
+
+\paragraph{PIR is the expensive step.} D took \VLatFiqaD\,ms on FiQA, \VRatioDCFiqa$\times$ C.
+\VDPirShareFiqa{} of that (\VDPirMsFiqa\,ms) was the five PIR fetches of 12{,}288-byte records.
+On the email corpus, whose small records pack several to a column, D took
+\VLatSmallEmailD, \VLatMidEmailD{} and \VLatBigEmailD\,ms at the three sizes.
+
+\paragraph{The network.} The loopback numbers exclude the network. Under an \emph{assumed}
+\VWanRtt\,ms round trip and a \VWanUp/\VWanDown\,Mbit/s link, the WAN column of
+\cref{tab:architectures} adds one round trip for A, two for C (search, then fetch) and six for D
+(search, then five sequential fetches), plus transfer time. A becomes \VWanFiqaA\,ms, C
+\VWanFiqaC\,ms and D \VWanFiqaD\,ms on FiQA, while B is unchanged. This is a model, not a
+measurement. It shows that once a network is involved, local search is the fastest option for
+any corpus the device can hold.
+
+
+\subsection{What the provider observed}\label{sec:results:exposure}
+
+The emulated provider logs every plaintext item it can read from each request. After each
+corpus, the benchmark searched those logs for the query texts and for record indices. With the
+corrected matcher (below), \texttt{/plain\_search} (A) contained the query text in \VPlainText{}
+of \VPlainReq{} requests. \texttt{/search} (C and D) contained neither text nor indices in any of
+its \VSearchReq{} requests, and \texttt{/pir} contained neither in any of \VPirReq{}. As expected,
+\texttt{/records} (C) revealed the requested indices in \VRecordsIdx{} of \VRecordsReq.
+
+The first version of this audit had a bug. It searched for the text inside the JSON
+serialization of each log entry. JSON escapes typographic quotes, and \VEscapedQueries{} of the \VFiqaQueryCount{} FiQA
+questions contain them, so the audit reported text in only \VOldAuditSaw{} of \VOldAuditReq{}
+A requests on FiQA. The missed texts
+were sent; the audit simply failed to find them. Because the same matcher was used in the daily
+leak audit (\cref{sec:results:router}), a false ``no leak'' was possible there too. Both audits
+now compare decoded strings, and both were re-executed. The original outputs are kept.
+
+\subsection{Private record retrieval}\label{sec:pir}
+
+\Cref{tab:pir} and \cref{fig:pir} isolate the PIR fetch. \VPirAllExact{} fetch decoded exactly,
+with a remaining noise budget of at least \VPirBudget{} bits after modulus switching. Communication
+per fetch is constant here (\VPirUpKB\,KB up, \VPirDownKB\,KB down) because every layout fits one
+query ciphertext. Server time grows with the number of BFV columns and approaches linear growth once the
+plaintext multiplications outweigh the fixed rotations (a factor of \VPirScaleRatio{} from 1{,}000 to
+4{,}096 columns). A single server that touches every record cannot do better asymptotically
+\citep{chor1998pir}. For the
+12{,}288-byte layout it was \VPirLargeHundredMs, \VPirLargeThousandMs{} and \VPirLargeFourKMs\,ms
+at $M=100$, $1{,}000$ and $4{,}096$. Packing 9--13 small email records per column cut the cost to
+\VPirSmallTenKMs\,ms at $M=10{,}000$.
+
+\input{tables/pir.tex}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig06_pir.pdf}
+\caption{(a) PIR server time per fetch (median, min--max of 5). (b) Bytes per fetch, per query (5
+fetches), for downloading the whole corpus once, and for an ordinary fetch by index. Large-record
+layout; $M=10{,}000$ was not run for this layout because of memory.}
+\label{fig:pir}
+\end{figure*}
+
+\paragraph{Downloading is often better.} For a public corpus that may be copied, the simplest
+private design is to download it once and search locally. One PIR fetch moves as many bytes as
+downloading about \VPirBreakOne{} FiQA records; one query of five fetches, about
+\VPirBreakFive. Below roughly that size, a single query of D moves more bytes than the whole
+corpus. The FiQA corpus itself is
+\VBulkFiqaMB\,MB, and fetching and verifying it took \VBulkFiqaMs\,ms and \VBulkVerifyFiqaMs\,ms
+on loopback. PIR pays off when the corpus cannot be copied (licensed data), is too large for the
+device, or changes too often to mirror.
+
+\paragraph{Memory.} Our server keeps every column as a precomputed NTT plaintext. For FiQA that is
+\VPirStoredFiqaGB\,GB for \VPirPayloadFiqaMB\,MB of records, a \VPirExpansion$\times$ expansion.
+Three factors multiply to this: padding records (\VFiqaRecordBytes{} bytes on average) to
+12{,}288 bytes (\VPirPadFactor$\times$); storing each diagonal as an NTT plaintext of 8 bytes per
+coefficient per modulus prime, of which one row of 3-byte slots carries data
+(\VPirNttFactor$\times$); and rounding the second chunk of columns up to the period
+(\VPirChunkFactor$\times$). Stored sizes are computed from the number of plaintexts, because
+process RSS was unreliable under memory compression. Keeping it resident is the largest fixed cost in this study (\cref{sec:results:cost}).
+Trading memory for computation, or using a scheme with a smaller database representation
+\citep{henzinger2023simplepir}, would be the first optimization.
+
+\subsection{Encrypting the document embeddings}\label{sec:results:encdb}
+
+C protects the query, not the corpus: the provider holds the document embeddings in plaintext,
+and embeddings can leak a great deal about the text they encode. To measure what it would cost to
+hide them as well, we encrypted the diagonals of the email embedding matrix under the client's own
+key and ran the same diagonal method with ciphertext--ciphertext products
+(\VEncQueries{} queries per size, after warm-up). At $M=1{,}000$, evaluation took
+\VEncCtThousandMs\,ms against \VEncPtThousandMs\,ms with plaintext diagonals
+(\VEncRatioThousand$\times$). At $M=10{,}000$ it took \VEncCtTenKMs{} against \VEncPtTenKMs\,ms
+(\VEncRatioTenK$\times$). Top-10 results were unchanged in \VEncTopTen{} queries, with a maximum
+absolute score error of \VEncMaxErr. The larger costs are one-time and in storage. The client
+uploads \VEncUploadTenKMB\,MB of ciphertexts for 10{,}000 documents, the provider stores
+\VEncStoreCtTenKMB\,MB instead of \VEncStorePtTenKMB\,MB, and the client must also send
+relinearization keys (\VEncRelinKB\,KB).
+
+This prototype uses a single key. Only its owner can query the database, so it is a way to keep
+one user's own data on a server, not a multi-user private database. Sharing the encrypted index
+between users would need multi-key or threshold encryption, which we did not implement. It also
+removes the reason to use a server at all for small personal corpora. At these sizes the device
+can search its own data faster than the provider can search the encrypted copy, so the router
+keeps personal data local.
+
+\subsection{Routing daily workloads}\label{sec:results:router}
+
+We executed five days of tasks (10, 50 and 100 tasks at $s=0.5$; 100 tasks at $s=0.2$ and $0.8$),
+\VDailyTasks{} tasks in all, \VDailySensitive{} of them sensitive after escalation. The research
+corpus was remote with no local copy. Personal data was local. The router chose A for
+\VDailyRoutedA{} tasks, B for \VDailyRoutedB, C for \VDailyRoutedC{} and D for \VDailyRoutedD,
+and held \VDailyRoutedHeld. Escalation raised \VDailyEscalated{} public research questions to
+\textsc{confidential} because they contained a money amount or first-person financial intent;
+all went to C. After each day we searched the provider's log for the text of every sensitive
+task. It contained none (\VDailyLeaks{} leaks), and no confidential question had also been issued
+as a public task (\VDailyAlsoPublic).
+
+\paragraph{Held tasks, and a budget we did not move.} All \VDailyHeld{} held tasks were
+confidential research questions that also required hidden access. Only D satisfies their
+privacy constraint, and D's measured FiQA latency is above the 5\,s budget that we fixed before
+measuring. We kept the budget. In one additional, separately labelled day with a 10\,s budget for
+these tasks only, all \VHiddenDayD{} went to D. They made \VHiddenDayPir{} PIR requests, took
+a median of \VHiddenDayDLat\,ms, and \VHiddenDayDVerified{} records verified. The first execution
+of the daily benchmark also reported one leak. It was a false positive caused by the workload
+generator, which had drawn the same question as both a public and a confidential task on the
+same day. The superseded runs are kept with an explanation.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig10_router.pdf}
+\caption{Every executed task, by measured latency and per-task cost (modelled from its measured
+resource use). Colour and marker show the architecture the router chose. Held tasks are not
+shown.}
+\label{fig:router}
+\end{figure*}
+
+\paragraph{With a local replica, everything stays local.} When a verified copy of the research
+corpus exists on the device, the router sends \VReplicaAllLocal{} task to B, because B is both
+the cheapest and the least exposed option. Encrypted retrieval then has no role. This is a
+property of our corpora, which fit easily on a laptop, not a general result.
+
+\subsection{Cost}\label{sec:results:cost}
+
+\Cref{tab:policies} and \cref{fig:costs} compare policies on the same 100-task day. All values
+are modelled from per-query measurements. Sending everything to A is the cheapest remote policy
+(\VMonthConv{} per month at 100 tasks per day), but it violates the privacy policy of
+\VViolConv{} tasks. The hybrid router has no violations and costs \VMonthHybrid{} per month
+(\VRatioHybridConv$\times$ A). Using D for every task that it can run costs
+\VMonthAllEnc{} (\VRatioAllEncHybrid$\times$ the hybrid) and still cannot run
+\VAllEncUnsupported{} structured tasks. At 500 tasks a day the hybrid costs
+\VMonthHybridFiveHundred{} and all-encrypted \VMonthAllEncFiveHundred.
+
+\input{tables/policies.tex}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig07_costs.pdf}
+\caption{\emph{Modelled} monthly operating cost (100 tasks per day, marginal per-query costs
+only; log scale) and policy violations, by share of sensitive tasks.}
+\label{fig:costs}
+\end{figure*}
+
+These marginal amounts are small, about a cent per month for the hybrid, and the comparison
+would be misleading without the fixed costs. Keeping the FiQA PIR database resident on the provider
+costs about \VResidentPirUsd{} per month at the same prices: \VResidentOverHybrid$\times$ the
+hybrid's modelled monthly marginal cost and \VResidentOverAllEnc$\times$ that of the all-encrypted
+policy in \cref{tab:policies}. Keeping a precomputed CKKS
+index for 10{,}000 documents (\VResidentCkksTenKMB\,MB) resident costs \VResidentCkksTenKUsd. Both
+are per corpus, not per user. A provider serving many users could share them; one user cannot.
+
+\paragraph{Break-even against a replica.} Downloading FiQA once costs \VBulkUsd{} in egress.
+That equals \VBreakReplicaC{} queries of C (\VCQueryUsd{} each) or \VBreakReplicaD{} of D
+(\VDQueryUsd), and \VBreakReplicaCBytes{} C queries in bytes. \Cref{tab:breakeven} extends the
+comparison to larger corpora by extrapolating the measured per-record PIR time. Even at a
+million records, a user who issues more than about \VPirExtrapBreakMillion{} private queries
+would pay less to download the corpus, if it may be downloaded and fits on the device.
+
+\input{tables/breakeven.tex}

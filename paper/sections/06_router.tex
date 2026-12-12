@@ -1,0 +1,72 @@
+\section{Privacy-Aware Architecture Selection}\label{sec:router}
+
+\subsection{Tasks and policies}
+
+A task $t$ has a category, a kind (semantic or structured), its text, a data source
+(\emph{local private}, \emph{remote public} or \emph{remote licensed}), a declared sensitivity
+$s(t)\in\{\textsc{public},\textsc{confidential},\textsc{private},\textsc{unknown}\}$, whether
+fetched document identifiers must stay hidden, a required integrity level, a latency budget and a
+minimum nDCG@10. \textsc{Confidential} means the query reveals intent (an investment interest,
+say) even though the data may be public; \textsc{private} means the task reads the user's own
+records.
+
+\paragraph{Escalation.} Before routing, local rules may \emph{raise} sensitivity, never lower it.
+Any task over the user's own records is \textsc{private}. Regular expressions for money amounts,
+account-like numbers, email addresses, phone numbers, first-person financial intent (``my
+portfolio'', ``we are considering'') and health terms, plus a user-maintained watchlist of
+confidential names, raise a \textsc{public} task to \textsc{confidential}. An \textsc{unknown}
+task is handled as \textsc{private}: local only, or held for explicit authorization. These rules
+are crude by design. They err toward caution, and the router never asks a remote model (or any
+model) to classify a task, since that model would then see it.
+
+\subsection{The feasible set and the objective}
+
+Let $\mathcal A=\{A,B,C,D\}$ and let $X(a)$ be the set of items the retrieval provider observes
+under $a$ (\cref{tab:exposure}): $X(A)\supset X(C)\supset X(D)\supset X(B)=\emptyset$. Let
+$F(t)$ be the items that $t$'s effective sensitivity forbids: nothing for \textsc{public}; the
+query text, query embedding, scores and retrieved text for \textsc{confidential}, plus fetched
+identifiers if $t$ requires hidden access; and additionally the private records themselves for
+\textsc{private}. The feasible set is
+\begin{equation}\label{eq:feasible}
+\begin{aligned}
+\mathcal F(t)=\{\,a\in\mathcal A:\ & X(a)\cap F(t)=\emptyset,\ \ \mathrm{avail}(a,t),\\
+& \mathrm{integ}(a)\supseteq\mathrm{integ}(t),\\
+& \hat L(a,t)\le L_{\max}(t),\ \ \hat Q(a,t)\ge Q_{\min}(t)\,\},
+\end{aligned}
+\end{equation}
+where $\mathrm{avail}$ encodes whether the data exists where $a$ needs it (local private data is
+never uploaded without explicit authorization; a licensed corpus cannot be copied to the device;
+encrypted structured queries are not implemented), and $\hat L,\hat Q$ are latency and quality
+estimates from measurements. For $C$ and $D$, $\hat Q$ picks the smallest Matryoshka dimension
+that meets $Q_{\min}$. The router chooses
+\begin{equation}\label{eq:objective}
+a^\ast(t)=\operatorname*{arg\,min}_{a\in\mathcal F(t)}\ \hat C(a,t),
+\end{equation}
+breaking ties toward less exposure, and holds the task if $\mathcal F(t)=\emptyset$. Privacy
+never enters the objective; it is only a constraint. The decision uses local tables and the task
+object only; a unit test replaces the socket layer to confirm that routing opens no network
+connection.
+
+\subsection{Cost model}\label{sec:cost}
+
+For a task, let $u=(c_s,c_c,b_\uparrow,b_\downarrow)$ be the measured provider CPU time, client
+CPU time, upload and download bytes. With unit prices $\pi$,
+\begin{equation}\label{eq:cost}
+\hat C(a,t)=\pi_{\mathrm{cpu}}\,c_s+\pi_{\mathrm{egress}}\,b_\downarrow+\pi_{\mathrm{in}}\,b_\uparrow+\pi_{\mathrm{kWh}}\,W_c\,c_c .
+\end{equation}
+We use $\pi_{\mathrm{cpu}}=\$0.03625$ per vCPU-hour (AWS c7g.large on demand, us-east-1,
+\$0.0725/h for 2 vCPU, as listed by price trackers \citep{price_ec2}), $\pi_{\mathrm{egress}}=\$0.09$
+per GB \citep{price_egress}, $\pi_{\mathrm{in}}=0$, storage at \$0.023 per GB-month
+\citep{price_s3}, electricity at 18.02 cents per kWh \citep{eia2026}, and an \emph{assumed} client
+draw of $W_c=15$\,W while computing. All prices were accessed on 2026-12-11. Two simplifications
+matter. CPU time measured on an Apple M6 core is charged as if it were one cloud vCPU, and
+client power was assumed rather than measured.
+
+One-time costs (key generation, Galois-key upload, trusted preprocessing, PIR precomputation, a
+bulk download) and fixed monthly costs (keeping precomputed plaintexts resident) are amortized
+over a horizon with $n$ queries:
+\begin{equation}\label{eq:amortized}
+\bar C=\frac{1}{n}\Big(\sum_{i=1}^{n}\hat C(a_i,t_i)+C_{\mathrm{once}}+H\,C_{\mathrm{month}}\Big).
+\end{equation}
+Every daily and monthly figure in this paper is a \emph{modelled} estimate derived from measured
+per-query usage. None is a measured bill, and hardware acquisition is excluded.

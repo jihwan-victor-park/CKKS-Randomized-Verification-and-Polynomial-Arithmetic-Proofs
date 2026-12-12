@@ -27,6 +27,8 @@ This note states exactly what the randomized audit in `src/ciphersearch/verifica
 - It is symmetric about 0, so E[r_i] = 0.
 - Every point is exactly representable in float64 (`expand_challenge`, checked by `tests/test_challenge_pool.py`).
 
+**Pseudorandomness (added in v3 review, 2026-12-11).** The probability statements below treat the r_i as independent and uniform on G. The implementation expands a 32-byte seed with SHAKE-256, so the bounds hold for the real protocol only under the standard assumption that SHAKE-256 output is computationally indistinguishable from uniform (a PRG/XOF assumption). The derivations themselves were re-checked in the v3 review and no error was found.
+
 **Cost.** Online: generating r costs O(M), and computing rᵀy and w·q costs O(M + d), so k challenges cost O(k(M + d)) in total. Offline: computing w = rᵀD costs O(Md) per challenge and needs the true D. Without trusted preprocessing (or a proof system), the client cannot obtain w.
 
 ## 2. The identity (exact arithmetic)

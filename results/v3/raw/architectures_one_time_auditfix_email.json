@@ -1,0 +1,125 @@
+[
+  {
+    "corpus": "email",
+    "size": 100,
+    "trusted_commit_ms": 0.5039580282755196,
+    "trusted_challenge_s": 0.0013333329698070884,
+    "challenges": 160,
+    "challenge_state_bytes": 332800,
+    "ckks_session_ms": 97.47224999591708,
+    "ckks_keygen_ms": 13.151875,
+    "ckks_eval_key_bytes": 1394455,
+    "pir_session_ms": 28.6716659902595,
+    "pir_galois_key_bytes": 2168429,
+    "pir_layout": {
+      "num_records": 100,
+      "slots_per_record": 307,
+      "records_per_column": 13,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 84881,
+        "record_bytes": 921,
+        "records_per_column": 13,
+        "columns": 8,
+        "stored_plaintext_bytes": 2097152,
+        "precompute_s": 0.0029885840485803783,
+        "total_setup_s": 0.010044499998912215
+      }
+    },
+    "bulk_download_bytes": 329977,
+    "bulk_download_ms": 0.6191250286065042,
+    "bulk_verify_ms": 0.533499987795949,
+    "local_prepare_ms": {
+      "256": 0.20241702441126108,
+      "768": 0.11808297131210566
+    },
+    "local_index_bytes_768": 614400,
+    "embeddings_float32_bytes": 307200,
+    "provider_rss_mb": 136.359375
+  },
+  {
+    "corpus": "email",
+    "size": 1000,
+    "trusted_commit_ms": 4.159125033766031,
+    "trusted_challenge_s": 0.006011791992932558,
+    "challenges": 336,
+    "challenge_state_bytes": 698880,
+    "ckks_session_ms": 93.78075000131503,
+    "ckks_keygen_ms": 12.853958,
+    "ckks_eval_key_bytes": 1394536,
+    "pir_session_ms": 26.548499998170882,
+    "pir_galois_key_bytes": 2167745,
+    "pir_layout": {
+      "num_records": 1000,
+      "slots_per_record": 364,
+      "records_per_column": 11,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 954298,
+        "record_bytes": 1090,
+        "records_per_column": 11,
+        "columns": 91,
+        "stored_plaintext_bytes": 33554432,
+        "precompute_s": 0.04253733396762982,
+        "total_setup_s": 0.054432917037047446
+      }
+    },
+    "bulk_download_bytes": 3300029,
+    "bulk_download_ms": 1.8274580361321568,
+    "bulk_verify_ms": 4.612749966327101,
+    "local_prepare_ms": {
+      "256": 0.5302500212565064,
+      "768": 1.008416002150625
+    },
+    "local_index_bytes_768": 6144000,
+    "embeddings_float32_bytes": 3072000,
+    "provider_rss_mb": 191.734375
+  },
+  {
+    "corpus": "email",
+    "size": 10000,
+    "trusted_commit_ms": 46.15166696021333,
+    "trusted_challenge_s": 0.040551125013735145,
+    "challenges": 336,
+    "challenge_state_bytes": 698880,
+    "ckks_session_ms": 251.46420899545774,
+    "ckks_keygen_ms": 12.910333,
+    "ckks_eval_key_bytes": 1394553,
+    "pir_session_ms": 31.76474996143952,
+    "pir_galois_key_bytes": 2167994,
+    "pir_layout": {
+      "num_records": 10000,
+      "slots_per_record": 415,
+      "records_per_column": 9,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 10753582,
+        "record_bytes": 1245,
+        "records_per_column": 9,
+        "columns": 1112,
+        "stored_plaintext_bytes": 536870912,
+        "precompute_s": 0.6731174159795046,
+        "total_setup_s": 0.742078458017204
+      }
+    },
+    "bulk_download_bytes": 32986228,
+    "bulk_download_ms": 30.29220801545307,
+    "bulk_verify_ms": 53.998125018551946,
+    "local_prepare_ms": {
+      "256": 4.541834001429379,
+      "768": 14.001250034198165
+    },
+    "local_index_bytes_768": 61440000,
+    "embeddings_float32_bytes": 30720000,
+    "provider_rss_mb": 1053.359375
+  }
+]

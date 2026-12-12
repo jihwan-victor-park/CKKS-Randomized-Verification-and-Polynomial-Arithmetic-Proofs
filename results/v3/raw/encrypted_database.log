@@ -1,0 +1,4 @@
+[E7] ct_x_pt M=1000: median eval 37.8 ms, storage 50 MB, preprocessing 0.1 s
+[E7] ct_x_ct M=1000: median eval 66.7 ms, storage 101 MB, preprocessing 0.6 s
+[E7] ct_x_pt M=10000: median eval 89.0 ms, storage 151 MB, preprocessing 0.2 s
+[E7] ct_x_ct M=10000: median eval 172.5 ms, storage 302 MB, preprocessing 1.8 s

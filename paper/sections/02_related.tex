@@ -1,0 +1,91 @@
+\section{Background and Related Work}\label{sec:related}
+
+\subsection{How AI services protect data today}\label{sec:related:providers}
+
+It helps to separate several protections that are often discussed together.
+
+\begin{description}
+  \item[Encryption in transit] (e.g.\ TLS) protects data on the network. The service decrypts
+  it on arrival.
+  \item[Encryption at rest] protects stored data against someone who obtains the disks. The
+  service decrypts it to use it.
+  \item[Encryption during computation] keeps data encrypted while it is processed. Homomorphic
+  encryption (HE) does this cryptographically; trusted execution environments (TEEs) do it by
+  isolating the computation in hardware that the operator cannot inspect.
+  \item[Retention, training and access policies] limit what a provider keeps, whether it trains
+  models on customer data, and which staff can see it. These are organizational controls.
+  \item[Authorization] decides which tools and data an agent may touch at all.
+  \item[Private information retrieval (PIR)] lets a client fetch a record from a server without
+  the server learning which record was fetched.
+\end{description}
+
+Current provider documentation describes the first and fourth kinds in detail. OpenAI's
+enterprise privacy page (dated January 8, 2026) states AES-256 encryption at rest and TLS 1.2+
+in transit, that business data is not used for training by default, retention controls,
+optional zero data retention for eligible endpoints, and that users authenticate to connected
+applications before use \citep{openai2026enterprise}. OpenAI's Private Intelligence page lists
+a ``Private Inference'' option in alpha that ``combines confidential computing with strict
+controls'' \citep{openai2026private}. Anthropic's privacy center states that, by default, inputs
+and outputs from its commercial products are not used to train models, and that feedback data
+does not include raw connector content (including MCP servers) unless it was copied into the
+conversation \citep{anthropic2026training}. The Model Context Protocol's security guidance
+covers per-client consent, explicit approval before running local servers, and refusing tokens
+not issued for the server \citep{mcp2025security}.
+
+Apple's Private Cloud Compute (PCC) is a TEE-style design: personal data sent to PCC should not
+be accessible ``to anyone other than the user — not even to Apple'', backed by requirements
+including stateless computation, no privileged runtime access, non-targetability and verifiable
+transparency \citep{apple2024pcc}. Apple also deploys homomorphic encryption: it uses the BFV
+scheme for private information retrieval (e.g.\ caller ID lookup) and private nearest-neighbor
+search for Enhanced Visual Search, combined with differential privacy and an OHTTP relay that
+hides the device's IP address \citep{apple2024he}.
+
+We do not claim that any of these services is insecure, nor do we infer internal architectures
+beyond what the cited pages state. Our system is a research prototype and is compared only to
+emulators we built (\cref{sec:system}).
+
+\subsection{Private search with homomorphic encryption}
+
+\textbf{Tiptoe} reduces private web search to private nearest-neighbor search over semantic
+embeddings, with privacy that relies on cryptography alone, using linearly homomorphic
+encryption over clustered embeddings \citep{henzinger2023tiptoe}. It reports searching 360
+million pages with 145 core-seconds of server compute and 56.9\,MiB of communication per query.
+\textbf{Wally} \citep{asi2024wally} targets very high query throughput by giving
+$(\varepsilon,\delta)$-differential privacy for the set of queries: clients add fake queries and
+route through an anonymity network, and somewhat homomorphic encryption hides which queries are
+real. CipherSearch is far smaller than either and makes a different trade-off: it scores every
+document exactly (no clustering), on a corpus of at most a few thousand to ten thousand
+documents, so the client receives the full score vector and ranks locally. Its contribution is
+not scale but the combination of encrypted scoring with authenticated records, a private audit,
+optional PIR, and a privacy-constrained router, measured on agent-style tasks.
+
+\subsection{Private information retrieval}
+
+PIR was introduced by \citet{chor1998pir} for replicated databases; \citet{kushilevitz1997pir}
+showed single-server computational PIR. Modern lattice-based single-server PIR includes SealPIR,
+which compresses the query into one ciphertext and expands it on the server
+\citep{angel2018sealpir}, and SimplePIR, which reaches 10\,GB/s per core of server throughput
+using LWE with a client-downloaded hint \citep{henzinger2023simplepir}. Our PIR prototype is
+much simpler: a BFV-encrypted one-hot selection vector multiplied by the database with the
+Halevi--Shoup diagonal method \citep{halevi2014helib}. It is not competitive with these systems
+in throughput or communication and is not meant to be; it exists to measure, inside one
+consistent codebase, what hiding fetched indices adds to encrypted search.
+
+\subsection{Verifying outsourced and encrypted computation}
+
+Verifiable computation lets a client check an untrusted server's work
+\citep{ggp2010}. Verifying computation on encrypted data is harder
+\citep{fiore2014,rinocchio2023,viand2023vfhe}, and approximate schemes like CKKS add further
+difficulty \citep{cascudo2025}. Our integrity layer (\cref{sec:integrity}) is far weaker than
+these: Merkle membership proofs \citep{merkle1987,rfc6962} and a Freivalds-style randomized
+linear check \citep{freivalds1977,thaler2022} that needs trusted preprocessing. CKKS is also
+known to be insecure against adversaries who see decryptions \citep{li2021approx}, which is why
+our client never returns decrypted values to the server and re-keys after any rejection.
+
+\subsection{Routing between models and systems}
+
+LLM routers choose between models to trade quality against cost; RouteLLM, for example,
+learns to route each query to a strong or a weak model from preference data
+\citep{ong2024routellm}. Our router differs in kind: its first step is a hard privacy filter,
+deterministic and local, and only then does it minimize cost. A learned or LLM-based router
+would itself need to see the task, which is exactly what we want to avoid for sensitive tasks.

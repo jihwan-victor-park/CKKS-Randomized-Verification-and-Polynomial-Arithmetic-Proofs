@@ -8,6 +8,7 @@ __pycache__/
 data/raw/*
 data/processed/*
 data/embeddings/*
+data/workloads/*
 !data/**/.gitkeep
 # key material and per-session protocol artifacts
 runtime/
@@ -15,3 +16,8 @@ runtime/
 secret_key*
 .env
 results/quick/
+
+# LaTeX build logs
+paper/*.log
+paper/*.blg
+paper/*.aux

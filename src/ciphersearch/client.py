@@ -42,6 +42,16 @@ class ClientCrypto:
         """Seed-compressed rotation keys, to be uploaded once per session."""
         return to_bytes(self._keygen.create_galois_keys(self._elements(steps)))
 
+    def relin_keys(self):
+        """Relinearization keys, needed only for ciphertext x ciphertext products
+        (experiments/encrypted_database). The v1/v2 search never multiplies two ciphertexts."""
+        keys = seal.RelinKeys()
+        self._keygen.create_relin_keys(keys)
+        return keys
+
+    def relin_keys_bytes(self) -> bytes:
+        return to_bytes(self._keygen.create_relin_keys())
+
     def _elements(self, steps) -> list[int]:
         return [galois_element(s, self.params.ring_dimension) for s in sorted(set(steps))]
 

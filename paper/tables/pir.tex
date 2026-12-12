@@ -1,0 +1,16 @@
+\begin{table}[t]\centering\small
+\caption{Single-record PIR fetch (median of 5; every fetch decoded exactly and its Merkle proof verified). Records per column is how many padded records share one BFV column. \emph{Download} is the size of the whole corpus without padding.}\label{tab:pir}
+\setlength{\tabcolsep}{3.5pt}\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrr}
+\toprule
+Layout & $M$ & Rec./col. & Server (ms) & Up/Down (KB) & Stored (MB) & Download (MB) \\
+\midrule
+FiQA, 12{,}288\,B & 100 & 1 & 43.3 & 216/103 & 33.6 & 0.165 \\
+ & 1{,}000 & 1 & 173 & 216/103 & 268 & 1.65 \\
+ & 4{,}096 & 1 & 529 & 216/103 & 1{,}074 & 6.91 \\
+\addlinespace
+Email, packed & 100 & 13 & 8.12 & 216/103 & 2.10 & 0.0846 \\
+ & 1{,}000 & 11 & 43.3 & 216/103 & 33.6 & 0.950 \\
+ & 10{,}000 & 9 & 305 & 216/103 & 537 & 10.7 \\
+\bottomrule
+\end{tabular}}
+\end{table}

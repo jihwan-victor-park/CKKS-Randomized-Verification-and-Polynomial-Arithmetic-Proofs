@@ -1,0 +1,98 @@
+\section{Cryptographic Building Blocks}\label{sec:crypto}
+
+This section collects the established techniques the system uses. Nothing here is new; we
+state each piece precisely because the later security and cost claims depend on the details.
+
+\subsection{CKKS and approximate arithmetic}
+
+CKKS \citep{cheon2017ckks} encrypts vectors of real numbers. Plaintexts are polynomials in the
+ring $R_Q=\mathbb{Z}_Q[X]/(X^N+1)$; with $N=8192$ a ciphertext packs $S=N/2=4096$ real
+``slots''. Security rests on the ring learning-with-errors (RLWE) problem \citep{lpr2010}.
+We use SEAL \citep{seal} through TenSEAL \citep{tenseal2021} with $N=8192$, coefficient-modulus
+primes of $[60,40,40,60]$ bits and scale $\Delta=2^{40}$, which SEAL accepts as 128-bit secure
+\citep{hestandard2019}. Three operations matter:
+\begin{itemize}
+  \item \emph{slot-wise multiplication} by a plaintext vector ($\mathsf{ct}\times\mathsf{pt}$),
+  followed by a \emph{rescale} that divides by $\Delta$ and drops one prime;
+  \item \emph{rotation} $\mathrm{rot}_k$, which cyclically shifts the slots and needs a Galois
+  key; it is the most expensive operation here;
+  \item addition, which is cheap.
+\end{itemize}
+Decryption returns each slot with a small error. The largest per-score errors we measured at $M=5000$ were
+\VVoneMaxErrDiag{} (diagonal) and \VVoneMaxErrPacked{} (packed), far below the gaps between relevant and irrelevant documents, but non-zero; this
+is why the audit in \cref{sec:integrity} needs a tolerance.
+
+\subsection{Encrypted similarity as a matrix--vector product}
+
+With unit-normalized embeddings, cosine similarity is a dot product, so all $M$ scores are one
+matrix--vector product $y=Dq$ with $D\in\mathbb{R}^{M\times d}$. The client encrypts $q$; the
+server holds $D$ in plaintext. We use the three methods from the first stage of this project:
+\emph{naive} (one ciphertext per document), \emph{packed} (blocks of documents per ciphertext,
+then rotate-and-sum within each block) and \emph{diagonal}, the Halevi--Shoup method
+\citep{halevi2014helib}:
+\begin{equation}\label{eq:diagonal}
+  y_j=\sum_{k=0}^{p-1}\mathrm{diag}_k[j]\cdot\mathrm{rot}_k(q)[j],\qquad
+  \mathrm{diag}_k[j]=D_{j,(j+k)\bmod p},
+\end{equation}
+where $p$ is $d$ rounded up to a power of two. Writing $k=g\,n_1+h$ and pulling
+$\mathrm{rot}_{g n_1}$ out of the inner sum (baby-step/giant-step) gives
+\begin{equation}\label{eq:bsgs}
+  y=\sum_{g=0}^{n_2-1}\mathrm{rot}_{g n_1}\Big(\sum_{h=0}^{n_1-1}\mathrm{rot}_{-g n_1}(\mathrm{diag}_{g n_1+h})\odot\mathrm{rot}_h(q)\Big),
+\end{equation}
+so each group of $S$ documents costs $p$ plaintext multiplications and the rotations are
+$(n_1-1)+(n_2-1)\approx 2\sqrt{p}$, shared across groups because they act on the query. At
+$d=256$, $M=5000$ the packed method needs 313 multiplications and 2,504 rotations; the diagonal
+method needs 512 multiplications and 45 rotations. Since rotations dominate, the diagonal method
+is much faster (\cref{sec:results}).
+
+\paragraph{Matryoshka embeddings.} The embedding model \citep{nussbaum2024nomic} is trained so
+that the first $d$ coordinates of its 768-dimensional output are themselves a usable embedding
+\citep{kusupati2022matryoshka}. Truncating to $d$ and renormalizing reduces the encrypted work
+roughly in proportion to $d$, at a measured cost in retrieval quality (\cref{fig:dimension}).
+
+\subsection{Exact retrieval with BFV-based PIR}\label{sec:crypto:pir}
+
+To fetch a record without revealing which one, the client needs \emph{exact} arithmetic: a
+record is bytes and must come back bit-for-bit. CKKS is approximate by design, so we use BFV
+\citep{brakerski2012bfv,fan2012bfv}, which computes exactly modulo a plaintext modulus $t$.
+With batching ($t$ prime, $t\equiv 1 \bmod 2N$) a BFV plaintext holds $N$ integers modulo $t$ in
+two rows of $R=N/2$ slots; rotations act on each row cyclically.
+
+Each record is serialized, padded to a fixed length and cut into slot values of 3 bytes
+($t>2^{24}$). Small records are packed several to a column. Let $A\in\mathbb{Z}_t^{L\times C}$
+hold column $c$ in its $c$-th column. To fetch column $c^\ast$, the client sends a BFV encryption
+of the one-hot vector $e_{c^\ast}$ (repeated with period $p$ so that cyclic rotations read
+position $(j+k)\bmod p$), and the server computes $Ae_{c^\ast}$ with \cref{eq:bsgs}, now over
+$\mathbb{Z}_t$. Correctness is exact: every product $A_{j,c}\cdot[c=c^\ast]$ and every sum is
+computed modulo $t$, and since only one term is non-zero, the result is $A_{j,c^\ast}<2^{24}<t$,
+provided the BFV noise stays below its decryption bound. The client checks the remaining noise
+budget on every response. If $C>R$, the client sends one ciphertext per chunk of $R$ columns, all
+but one encrypting zero.
+
+\emph{Privacy}, against an honest-but-curious server, follows from the IND-CPA security of BFV
+under RLWE: encryptions of $e_{c}$ and $e_{c'}$ are indistinguishable. Two properties of our
+layout matter. Every record is padded to the same length, so response sizes do not depend on the
+index. And the server must multiply every column, so its work is linear in the database size; it
+cannot skip anything without changing its output. PIR does \emph{not} hide that a fetch happened,
+when, how many records were fetched, or the client's network identity.
+
+\subsection{Merkle commitments}
+
+A Merkle tree \citep{merkle1987} commits to $M$ records with one hash. We follow RFC 6962
+\citep{rfc6962}: leaf $=\mathrm{SHA256}(0\mathrm{x}00\,\|\,\mathrm{record})$, node
+$=\mathrm{SHA256}(0\mathrm{x}01\,\|\,\ell\,\|\,r)$, and records are length-prefixed so that their
+encoding is injective. The client pins a digest of the database manifest (which contains the root
+and the tree size) through a trusted channel; a root supplied by the server during a search is
+never trusted. A membership proof shows that one record is in the committed snapshot. It does
+\emph{not} show that the search was correct or complete, and it is not a zero-knowledge proof.
+
+\subsection{Randomized linear audit}\label{sec:crypto:audit}
+
+To check $y\approx Dq$ without recomputing it, a trusted party prepares, offline, a secret
+$r\in(-1,1)^M$ and $w=r^\top D$. Online, the client accepts if $|r^\top y-w\cdot q|\le\tau$. Since
+$r^\top(Dq)=(r^\top D)q$, the residual equals $r^\top e$ for the error $e=y-Dq$. This is a
+Freivalds-style check \citep{freivalds1977} adapted to a matrix--vector product and to
+approximate arithmetic; it is not Freivalds' original matrix-multiplication algorithm, not a
+SNARK and not a zero-knowledge proof. The client cannot compute $w$ without the true $D$, so the
+check needs trusted preprocessing (or a proof system, which we do not have). Its guarantees are in
+\cref{sec:integrity}.

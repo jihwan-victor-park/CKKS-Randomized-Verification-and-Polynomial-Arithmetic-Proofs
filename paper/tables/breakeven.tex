@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\small
+\caption{\emph{Modelled} break-even between downloading a copyable public corpus once and querying it privately. PIR server time is extrapolated linearly from the measured $M=4096$ layout (129\,\textmu s per record per fetch); rows above $M=4096$ are extrapolations. A query fetches 5 records.}\label{tab:breakeven}
+\setlength{\tabcolsep}{4pt}\resizebox{\columnwidth}{!}{\begin{tabular}{rrrr}
+\toprule
+$M$ & Download once & PIR, one query & Queries to break even \\
+\midrule
+5{,}000 & \$\ensuremath{7.6\times 10^{-4}} & \$\ensuremath{7.9\times 10^{-5}} & 10 \\
+100{,}000 & \$0.0152 & \$\ensuremath{7.0\times 10^{-4}} & 22 \\
+1{,}000{,}000 & \$0.152 & \$0.00654 & 24 \\
+\bottomrule
+\end{tabular}}
+\end{table}

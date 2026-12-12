@@ -1,0 +1,84 @@
+[
+  {
+    "corpus": "email",
+    "size": 100,
+    "trusted_commit_ms": 0.8648330112919211,
+    "trusted_challenge_s": 0.0010712080402299762,
+    "challenges": 100,
+    "challenge_state_bytes": 208000,
+    "ckks_session_ms": 107.84795798826963,
+    "ckks_keygen_ms": 18.014042,
+    "ckks_eval_key_bytes": 1394766,
+    "pir_session_ms": 29.899457993451506,
+    "pir_galois_key_bytes": 2167814,
+    "pir_layout": {
+      "num_records": 100,
+      "slots_per_record": 307,
+      "records_per_column": 13,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 84881,
+        "record_bytes": 921,
+        "records_per_column": 13,
+        "columns": 8,
+        "stored_plaintext_bytes": 2097152,
+        "precompute_s": 0.0028720839763991535,
+        "total_setup_s": 0.011046625033486634
+      }
+    },
+    "bulk_download_bytes": 329977,
+    "bulk_download_ms": 0.6137500167824328,
+    "bulk_verify_ms": 0.538624997716397,
+    "local_prepare_ms": {
+      "256": 0.1906250254251063,
+      "768": 0.14883297262713313
+    },
+    "local_index_bytes_768": 614400,
+    "embeddings_float32_bytes": 307200,
+    "provider_rss_mb": 136.375
+  },
+  {
+    "corpus": "email",
+    "size": 1000,
+    "trusted_commit_ms": 4.119250050280243,
+    "trusted_challenge_s": 0.0026812080177478492,
+    "challenges": 100,
+    "challenge_state_bytes": 208000,
+    "ckks_session_ms": 97.45695802848786,
+    "ckks_keygen_ms": 14.940875,
+    "ckks_eval_key_bytes": 1394848,
+    "pir_session_ms": 27.73912501288578,
+    "pir_galois_key_bytes": 2168374,
+    "pir_layout": {
+      "num_records": 1000,
+      "slots_per_record": 364,
+      "records_per_column": 11,
+      "params": {
+        "ring_dimension": 8192,
+        "bytes_per_slot": 3
+      },
+      "setup": {
+        "payload_bytes": 954298,
+        "record_bytes": 1090,
+        "records_per_column": 11,
+        "columns": 91,
+        "stored_plaintext_bytes": 33554432,
+        "precompute_s": 0.04415899998275563,
+        "total_setup_s": 0.056418332969769835
+      }
+    },
+    "bulk_download_bytes": 3300029,
+    "bulk_download_ms": 2.861040993593633,
+    "bulk_verify_ms": 4.494000051636249,
+    "local_prepare_ms": {
+      "256": 0.5660830065608025,
+      "768": 1.0820000316016376
+    },
+    "local_index_bytes_768": 6144000,
+    "embeddings_float32_bytes": 3072000,
+    "provider_rss_mb": 191.671875
+  }
+]

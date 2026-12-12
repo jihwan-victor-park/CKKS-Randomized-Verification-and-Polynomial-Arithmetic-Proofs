@@ -709,3 +709,96 @@ Fetching records tells the server which ones I looked at, which v1 avoided by ke
 
 **21. What is genuinely new here?**
 None of the primitives. The contribution is integrating them with encrypted search, analysing the audit when the arithmetic is approximate, and measuring everything on real CKKS outputs, including where it fails.
+
+---
+
+# Part III: Version 3, affordable agent infrastructure
+
+Version 3 asks a systems question instead of a cryptographic one: given the tools from v1 and v2, which tool should an AI agent use for which task, and what does it cost? The paper draft is `paper/main.pdf`. Every number below is in `paper/tables/numbers.tex`.
+
+## 18. Ideas behind version 3
+
+### Four architectures, one question: who sees what?
+
+- **A, conventional.** The provider embeds and searches your text. It sees everything about the query.
+- **B, local.** Your device embeds and searches. Nobody else sees anything. This is cheap whenever the data fits on the device.
+- **C, CipherSearch.** The provider computes encrypted scores (v1). It learns nothing about the query until you fetch records *by index*. Then it learns which records you wanted, and that usually reveals the topic.
+- **D, CipherSearch + PIR.** The records are fetched with private information retrieval, so the indices are hidden too.
+
+The point of `fig02_exposure` and `tab:exposure` is that "private" is not one property. Ask which party sees which item.
+
+### Why PIR uses BFV, not CKKS
+
+A record is bytes, and it must come back bit-for-bit. CKKS is approximate: 0.1234567 might come back as 0.1234569. That is fine for similarity scores and useless for a document. BFV computes exactly modulo a plaintext modulus t, so a byte value survives exactly as long as the noise stays under its bound. The client checks the remaining noise budget on every reply (at least 10 bits in all our runs).
+
+**Tiny example.** Take four records with one slot each: A = [7, 3, 9, 4]. To fetch record 2, encrypt the one-hot vector e = [0, 0, 1, 0]. The server computes Σ_c A_c·e_c = 7·0 + 3·0 + 9·1 + 4·0 = 9 under encryption. It touched every record and cannot tell which one was selected, because encryptions of [0,0,1,0] and [1,0,0,0] are indistinguishable (IND-CPA). In the real system each "record" is a column of 4,096 slots holding 3 bytes each, and the sum is computed with the same baby-step/giant-step diagonal trick as v1 search.
+
+### Padding
+
+If record 17 were 400 bytes and record 18 were 12,000 bytes, the reply size would reveal which one you fetched. Every FiQA record is therefore padded to 12,288 bytes. Padding costs 7.3× in storage. NTT form costs another 21.3× (4 primes × 8 bytes per coefficient, one row of 3-byte slots used). Rounding the last chunk up to the period costs 1.46×. Together that is 228×: 1.91 GB of server state for 8.4 MB of records.
+
+### Downloading is a private retrieval scheme too
+
+If the corpus is public and you may copy it, download it once (19.7 MB for FiQA) and search locally. The provider learns only that you downloaded it. One PIR fetch moves about 319 KB, as much as about 192 FiQA records. So for small corpora, one PIR *query* (five fetches) already moves more data than the whole corpus. PIR is for corpora you cannot copy (licensed), cannot store, or that change constantly.
+
+### Privacy as a constraint, cost as the objective
+
+The router does not compute "privacy score × weight + cost". It does this:
+
+1. Escalate sensitivity using local rules (never lower it).
+2. Remove every architecture under which the provider would observe something the task forbids.
+3. Remove those that cannot run the task, or that miss the latency or quality bounds.
+4. Among the rest, pick the cheapest. If none is left, **hold** the task.
+
+Cost can never buy back privacy, because privacy is not on the same scale. A held task is the honest answer when no option satisfies the constraints. In our runs, hidden-access tasks were held under the 5 s budget because D measured 5.45 s.
+
+### The cost model, worked example
+
+Per query, cost = server CPU-hours × $0.03625 + GB downloaded × $0.09 + client kWh × $0.1802. For C on FiQA: 71.4 ms of provider CPU is 71.4/3.6×10⁶ h × $0.03625 ≈ $7.2×10⁻⁷. Downloading 275 KB is 0.000275 GB × $0.09 ≈ $2.5×10⁻⁵. Client energy is negligible. Total ≈ $2.5×10⁻⁵, dominated by egress. Downloading FiQA once costs 0.0197 GB × $0.09 ≈ $0.00177, about 70 C queries. These are **modelled** numbers, not bills.
+
+Fixed costs dominate: keeping 1.91 GB of PIR plaintexts in RAM is charged as the vCPU share of that memory, about $23.5 per month. That is about 1,800 times the hybrid's modelled monthly marginal cost.
+
+### Encrypting the documents too (E7)
+
+In C the document embeddings are plaintext on the server. Encrypting them makes every product ciphertext × ciphertext (relinearization needed). At 10,000 documents it was 1.9× slower (172 vs 89 ms). It needs a 125 MB upload and twice the server storage. With one key, only the key owner can search, so this is "my data on someone's disk", not a shared private database.
+
+### Audits of the prototype itself
+
+The emulated provider logs everything it can read. The benchmarks search the logs for query texts. Two lessons came out of doing that:
+
+- A matcher on `json.dumps(...)` missed texts with typographic quotes, so it reported a *false "no exposure"*. Always test the auditor on the hard cases.
+- A workload generator that issued the same question as public and as confidential produced a *false leak*. The provider legitimately saw the public copy.
+
+## 19. Concept to code (version 3)
+
+| Concept | Where |
+|---|---|
+| Synthetic email, memory, calendar, finance | `src/ciphersearch/workloads/synthetic.py` |
+| Structured queries (SQLite) | `src/ciphersearch/workloads/structured.py` |
+| Daily task mixes | `src/ciphersearch/workloads/tasks.py` |
+| BFV context, padding, layout | `src/ciphersearch/pir/bfv.py`, `database.py`, `protocol.py` |
+| Sensitivity, escalation, feasibility | `src/ciphersearch/agent/policy.py` |
+| Cost model | `src/ciphersearch/agent/costs.py` |
+| Router (argmin over the feasible set) | `src/ciphersearch/agent/router.py` |
+| Emulated provider with observation log | `src/ciphersearch/agent/provider.py` |
+| Client-side backends A–D | `src/ciphersearch/agent/backends.py` |
+| ct×ct encrypted database | `experiments/encrypted_database/ct_ct_search.py` |
+| Every paper number | `paper/make_numbers.py` → `paper/tables/numbers.tex` |
+
+## 20. Mock oral defense (version 3)
+
+1. **Why not use CKKS for PIR?** It is approximate, and records must be exact. BFV is exact modulo t.
+2. **What does C leak that D does not?** The indices of fetched records, which usually reveal the topic.
+3. **What does D still leak?** That five fetches happened, when, from whom, and the request sizes.
+4. **Why pad records?** Otherwise the response size identifies the record.
+5. **When is downloading better than PIR?** When the corpus may be copied and fits on the device. For FiQA, one download equals about 70 C queries or 15 D queries in modelled cost.
+6. **Why is the router not an LLM?** A remote model would see the very text we are protecting. A local model could still be wrong in either direction. Rules can only raise sensitivity, and unknown tasks stay local.
+7. **What happens if no architecture satisfies a task?** It is held. That happened to hidden-access tasks under the 5 s budget.
+8. **Is the 4.2× cost of the hybrid vs. all-conventional meaningful?** Barely. Both are fractions of a cent per month, and fixed costs dominate. The violation count (0 vs 54) is the meaningful difference.
+9. **Does private retrieval make the whole agent private?** No. A cloud LLM that receives the retrieved text sees it.
+10. **What did E7 show?** Encrypting the embeddings roughly doubles evaluation time and storage. With one key it only serves the key owner, and at personal scale local search is faster anyway.
+11. **Why were some runs replaced?** The first FiQA run was disturbed by memory pressure. A rule fixed in advance (replace only if steadier) chose the rerun. Both are kept.
+12. **What are the two audit bugs, and why do they matter?** JSON escaping hid real exposures, and duplicated questions created false leaks. An auditor needs its own tests.
+13. **Which numbers are measured and which modelled?** Measured: loopback latency, CPU, bytes, quality, audit outcomes. Modelled: WAN latency, every dollar figure, whole-day totals for single-architecture policies.
+14. **What would make D affordable?** Sharing the PIR database across many users. A scheme with a smaller server representation (e.g. SimplePIR-style). Not storing plaintexts in NTT form when memory is the bottleneck.
+15. **Was the hypothesis confirmed?** Partly. Selection beats encrypting everything, by a wide margin. But most privacy came from local processing. Cryptography was needed only for sensitive queries against remote data that cannot be copied.

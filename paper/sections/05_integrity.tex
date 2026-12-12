@@ -1,0 +1,69 @@
+\section{Authenticated and Audited Retrieval}\label{sec:integrity}
+
+The second stage of the project asked what a client can check about a malicious provider's
+answers. We summarize the construction and re-state its analysis, which we re-checked for this
+paper (\cref{app:soundness}). The guarantees are deliberately narrow.
+
+\subsection{Record membership}
+
+Every record returned by C, D or A carries a Merkle proof against the pinned root. A forged
+record, a record from another snapshot or a mismatched text is rejected (tested in the
+unit-test suite). Building the commitment for 5,000 FiQA records took \VMerkleCommitMs\,ms; a
+proof has at most \VMerkleSiblings{} siblings (\VMerkleProofBytes\,bytes) and verifies in
+\VMerkleVerifyUs\,\textmu s. Membership is all this shows: a provider can still return the
+wrong \emph{set} of records.
+
+\subsection{The randomized audit}
+
+Let $e=y-Dq$ be the total error of the returned scores, honest CKKS noise $\eta$ plus any
+tampering. For a secret challenge $r$ drawn by expanding a 32-byte seed from \texttt{os.urandom}
+with SHAKE-256, the client computes $\rho=r^\top y-w\cdot q=r^\top e$ in float64 and accepts if
+$|\hat\rho|\le\tau$, with
+\begin{equation}\label{eq:tau}
+  \tau=\sqrt{M}\,\hat\sigma\,\sqrt{2\ln(2/\delta)}+\varepsilon_{\mathrm{fp}},\qquad \delta=2^{-30},
+\end{equation}
+where $\hat\sigma$ is twice the largest per-score RMS error seen on calibration queries (fixed in
+advance, never tuned on attack data) and $\varepsilon_{\mathrm{fp}}$ bounds float64 rounding.
+
+\paragraph{Completeness.} If the honest error satisfies $\|\eta\|_2\le\sqrt M\hat\sigma$ and is
+independent of $r$, Hoeffding's inequality \citep{hoeffding1963} gives
+$\Pr[|r^\top\eta|>\sqrt M\hat\sigma\sqrt{2\ln(2/\delta)}]\le\delta$. The assumption is an
+empirical error model, not a proven CKKS bound. In the second stage, \VHonestRejected{} of
+\VHonestChecks{} honest checks were rejected, but one evaluation key set exceeded the
+calibrated error by a factor of \VViolFactor. For those queries the assumption was false, even though
+nothing was rejected.
+
+\paragraph{Conditional soundness.} If $e\neq 0$ is fixed independently of $k$ fresh, secret
+challenges,
+\begin{equation}\label{eq:soundness}
+  \Pr[\text{accept}]\le\Big(\frac{\tau+\varepsilon_{\mathrm{fp}}}{\|e\|_\infty}+2^{-53}\Big)^{k}.
+\end{equation}
+The proof conditions on all coordinates of $r$ except the one at the largest error, and counts
+grid points in the acceptance interval. Unlike the finite-field version, whose error is $1/p$ for
+any non-zero $e$, this bound says nothing when $\|e\|_\infty\le\tau$: tampering below the CKKS
+noise floor is undetectable by design. The bound assumes SHAKE-256 output is pseudorandom, and
+that the provider never learns a challenge before answering. Both measured attacks on that
+assumption succeeded: a leaked challenge, and a reused challenge with accept/reject feedback.
+This is why challenges are single-use.
+
+\paragraph{Measured detection (second stage).} With diagonal search ($\tau=\VTauDiag$ at
+$M=5000$), corrupting one score by $10^{-3}$ was detected in \VDetDiagMilli{} of checks with
+one challenge, against the bound's \VBoundDiagMilli. Ciphertext-level tampering by the provider
+(adding plaintexts, replaying or substituting ciphertexts) of size $10^{-3}$ or more was rejected
+in every trial. The hardest realistic case is the smallest change that pushes the 11th
+document into the top 10. With four challenges it was caught in \VEntryDiag{} of cases for
+diagonal search and \VEntryPacked{} for packed search.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/fig08_verification.pdf}
+\caption{Second-stage integrity measurements at $M=5{,}000$, $d=256$. (a) Detection of one corrupted
+score against its size, for one and four challenges (score-level simulation, 95\% intervals).
+(b) Change in end-to-end latency from adding Merkle verification and the audit.}
+\label{fig:verification}
+\end{figure*}
+
+\paragraph{Cost.} Online, the audit costs $O(k(M+d))$ and \VAuditMs\,ms per query in the
+end-to-end setting; the client stores 32 bytes plus $8d$ bytes per challenge. It is \emph{not}
+faster than recomputing $Dq$ for a client that already has $D$; its use is a client that does
+not store $D$. Preparing $w=r^\top D$ requires the true database, so the client depends on a
+trusted preprocessing step.

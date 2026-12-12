@@ -1,0 +1,61 @@
+\section{Security Analysis}\label{sec:security}
+
+We summarize what each architecture protects, against whom, and under which assumption, and
+then list the leakage that remains. \Cref{tab:exposure} is the reference for observables. This
+section adds no new security claims; it restates the standard properties of the building blocks
+for our setting.
+
+\paragraph{A (conventional).} Confidentiality rests on the provider's policies and controls
+(\cref{sec:related:providers}). The provider sees the task text, its embedding, scores and results.
+Encryption in transit protects against the network, not against the provider. This is not a
+judgment about any particular company; it is what the architecture requires the provider to see.
+
+\paragraph{B (local).} Nothing about the task leaves the device. The remaining risks are on the
+device itself, which we assume trusted: malware, a compromised embedding model, or a stale or
+poisoned local copy of a remote corpus. A replica is verified against the pinned Merkle root when
+it is downloaded. That proves it matches the published snapshot, not that the snapshot is
+benign. The provider learns that the corpus was downloaded, and when.
+
+\paragraph{C (CipherSearch).} Against an honest-but-curious provider, the query embedding is
+protected by the IND-CPA security of CKKS under RLWE, with 128-bit parameters
+\citep{cheon2017ckks}. The provider learns the dimension, the time and size of each request, and
+then the indices of the fetched records, which reveal most of what the query was about. Against a
+malicious provider, confidentiality is weaker. CKKS is not IND-CPA$^\mathrm{D}$ secure
+\citep{li2021approx}: an adversary who sees decrypted results can recover the key. Adding noise to decryptions mitigates this \citep{li2022dp}; we avoid sharing decryptions instead. Our client never
+reveals decryptions or audit residuals, but its behaviour does leak one bit per query: whether it
+rejected and opened a new session. A provider that tampers adaptively can use that bit. We
+measured that a reused challenge with accept/reject feedback is broken
+(\cref{sec:integrity}). We did not attempt a key-recovery attack from rejection patterns, and we
+do not claim that rekeying after each rejection prevents one.
+
+\paragraph{D (CipherSearch + PIR).} D additionally hides which records are fetched, by the
+IND-CPA security of BFV. Every record is padded to the same length, and every response consists
+of the same number of ciphertexts. Serialized sizes vary by under 1\% because SEAL compresses
+ciphertexts, and this variation is independent of the index. D does not hide that five fetches
+occurred, when they occurred, the client's network address, or the number of queries per day.
+The PIR server must also be prevented from tailoring the database to one user. Merkle
+verification of every fetched record against the pinned root rules out substitution of the
+records themselves.
+
+\paragraph{The router.} The router is local, deterministic and uses no model. A unit test replaces
+the socket layer and confirms that a routing decision opens no connection. Its classification
+can still be wrong in one direction: a sensitive task phrased without any trigger (no amount, no
+watchlist name, no first-person intent) remains \textsc{public} and goes to A. Escalation rules
+reduce this risk; they do not remove it. The user's declared sensitivity, and the default that
+unknown tasks stay local, are the real safeguards.
+
+\paragraph{Integrity.} Merkle proofs bind fetched records to the snapshot, under collision
+resistance of SHA-256. The audit gives the conditional bound of \cref{eq:soundness}. It says
+nothing below the noise floor or if challenges leak. Neither mechanism shows that the top-$k$ list
+was computed correctly. A provider can still return the wrong \emph{set} of records, or perturb
+scores by less than $\tau$ to reorder near ties.
+
+\paragraph{The language model.} If the user sends the retrieved text to a cloud model, that model
+sees it, whatever retrieval architecture produced it. Private retrieval followed by cloud
+generation protects the \emph{retrieval} step only. Protecting generation as well requires a local
+model, or a confidential-computing deployment whose guarantees rest on hardware and attestation
+rather than on the cryptography studied here \citep{apple2024pcc,openai2026private}.
+
+\paragraph{Out of scope.} Prompt injection through retrieved documents, poisoned corpora,
+traffic analysis beyond message sizes, timing side channels in SEAL, compromise of the device, and
+the data provider publishing a malicious snapshot.
